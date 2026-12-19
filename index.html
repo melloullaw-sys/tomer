@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.7</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.8</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -62,11 +62,13 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 #gate .card{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);display:grid;gap:12px}
 #gate h2{font-size:30px;font-weight:900}
 #gate .logo{color:#fff;font-size:28px;margin-bottom:14px;justify-content:center}
+#gate .spin{width:34px;height:34px;border-radius:50%;border:3px solid #444;border-top-color:var(--acc);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #gate .err{color:var(--acc);font-size:14px;min-height:1em}
 .lnk{background:none;color:var(--acc);padding:0;min-height:0;text-decoration:underline}
 </style>
 <div id="gate"><div><div class="logo"><i></i>Tomer</div>
-<form class="card" id="authForm"><h2 id="aTitle">כניסה למערכת</h2>
+<div id="splash" style="display:grid;place-items:center;gap:14px;color:#aaa"><span class="spin"></span>טוען…</div>
+<form class="card" id="authForm" style="display:none"><h2 id="aTitle">כניסה למערכת</h2>
 <div><label for="aMail">אימייל</label><input id="aMail" type="email" autocomplete="email" required></div>
 <div><label for="aPass">סיסמה</label><input id="aPass" type="password" autocomplete="current-password" minlength="8" required></div>
 <button class="p" id="aBtn">כניסה</button><div class="err" id="aErr"></div>
@@ -649,7 +651,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.service
 const CFG=window.TOMER_CONFIG||{};
 let signup=false;
 const JOIN=new URLSearchParams(location.search).get('join');
-const gate=(show,which)=>{$('gate').style.display=show?'grid':'none';$('authForm').style.display=which==='auth'?'grid':'none';$('orgForm').style.display=which==='org'?'grid':'none'};
+const gate=(show,which)=>{$('gate').style.display=show?'grid':'none';$('splash').style.display='none';$('authForm').style.display=which==='auth'?'grid':'none';$('orgForm').style.display=which==='org'?'grid':'none'};
 $('aSwitch').onclick=()=>{signup=!signup;$('aTitle').textContent=signup?'הרשמה':'כניסה למערכת';$('aBtn').textContent=signup?'הרשמה':'כניסה';$('aSwitch').textContent=signup?'יש לך חשבון? כניסה':'אין לך חשבון? הרשמה';$('aPass').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''};
 $('authForm').onsubmit=async e=>{e.preventDefault();$('aErr').textContent='';const email=val('aMail'),password=$('aPass').value;
   const r=signup?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
@@ -659,7 +661,7 @@ $('authForm').onsubmit=async e=>{e.preventDefault();$('aErr').textContent='';con
 $('aReset').onclick=async()=>{const email=val('aMail');if(!email){$('aErr').textContent='הזינו אימייל קודם';return}
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});$('aErr').textContent=error?error.message:'נשלח מייל לאיפוס הסיסמה'};
 $('orgForm').onsubmit=async e=>{e.preventDefault();const {data,error}=await sb.rpc('create_org',{p_name:val('orgName')});if(error){$('oErr').textContent=error.message;return}boot()};
-const out=async()=>{await sb.auth.signOut();location.reload()};
+const out=async()=>{try{localStorage.removeItem('tomer-org')}catch(e){}await sb.auth.signOut();location.reload()};
 $('orgOut').onclick=out;$('logout').onclick=out;
 $('invForm').onsubmit=async e=>{e.preventDefault();const email=val('invMail').toLowerCase();if(!email)return;
   const {error}=await sb.from('invites').upsert({org_id:ORG,email,role:val('invRole')},{onConflict:'org_id,email'});
@@ -681,10 +683,12 @@ async function boot(){
   if(!session){gate(true,'auth');joinMode();return}
   if(JOIN)history.replaceState(null,'',location.pathname+location.hash);
   ME=session.user.id;MYMAIL=session.user.email||'';$('meChip').textContent=MYMAIL;
+  let cached=null;try{cached=JSON.parse(localStorage.getItem('tomer-org')||'null')}catch(e){}
+  if(cached&&cached.u===ME){ORG=cached.o;BIZ.name=cached.n||'';gate(false);$('dsub').textContent=BIZ.name}
   await sb.rpc('accept_invites');
   const {data:mine}=await sb.from('members').select('org_id,role,orgs(name)').eq('user_id',ME).order('created_at').limit(1);
-  if(!mine?.length){gate(true,'org');return}
-  ORG=mine[0].org_id;BIZ.name=mine[0].orgs?.name||'';
+  if(!mine?.length){try{localStorage.removeItem('tomer-org')}catch(e){}gate(true,'org');return}
+  ORG=mine[0].org_id;BIZ.name=mine[0].orgs?.name||'';try{localStorage.setItem('tomer-org',JSON.stringify({u:ME,o:ORG,n:BIZ.name}))}catch(e){}
   gate(false);$('dsub').textContent=BIZ.name;
   await loadAll();
   AI_ON=!!CFG.aiEnabled;
