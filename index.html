@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.4</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.5</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -378,7 +378,7 @@ function vehForm(v){
   field('f_color','צבע',v.color),field('f_gear','תיבת הילוכים',v.gear,'',[['אוטומט','אוטומט'],['ידני','ידני']]),field('f_fuel','דלק',v.fuel),field('f_owner','סוג בעלות',v.ownership),
   field('f_vin','מספר שלדה',v.vin),field('f_road','עלייה לכביש',v.roadDate),field('f_test','טסט אחרון',v.testDate,'date'),field('f_valid','תוקף רישיון',v.licenseValid,'date'),
   H('רכישה'),field('f_from','נקנה מ-',v.boughtFrom),field('f_fromPh','טלפון המוכר',v.boughtFromPhone,'tel'),field('f_buyDate','תאריך קנייה',v.buyDate,'date'),field('f_cost','עלות רכישה (₪)',v.cost,'number'),
-  H('מחירון לוי יצחק'),`<div class="w row"><a class="lybtn" id="lyApp" target="_blank" rel="noopener">בדיקה באפליקציית לוי יצחק</a><a class="lybtn alt" id="lyWeb" href="https://levi-itzhak.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%9E%D7%A0%D7%95%D7%99-%D7%A9%D7%A0%D7%AA%D7%99" target="_blank" rel="noopener">מנוי מחירון באתר</a></div><div class="w sample">הבדיקה לפי מספר רישוי נמצאת באפליקציה החינמית של לוי יצחק. מספר הרישוי מועתק בלחיצה. מדביקים באפליקציה ומעתיקים את המחיר לכאן.</div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
+  H('מחירון לוי יצחק'),`<div class="w row"><a class="lybtn" id="lyApp" target="_blank" rel="noopener">בדיקה באפליקציית לוי יצחק</a><a class="lybtn alt" id="lyWeb" href="https://levi-itzhak.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%9E%D7%A0%D7%95%D7%99-%D7%A9%D7%A0%D7%AA%D7%99" target="_blank" rel="noopener">מנוי מחירון באתר</a></div><div class="w sample">מספר הרישוי מועתק בלחיצה. באפליקציה של לוי יצחק לוחצים לחיצה ארוכה על שדה מספר הרכב ← הדבקה, ומעתיקים את המחיר לכאן.</div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
   H('ייעוד ותמחור'),field('f_mode','ייעוד',v.mode,'',Object.entries(MODE)),field('f_status','סטטוס',v.status,'',Object.entries(VST).map(([k,[l]])=>[k,l])),
   field('f_price','מחיר מכירה מבוקש (₪)',v.price,'number'),field('f_daily','מחיר השכרה ליום (₪)',v.daily,'number'),field('f_monthly','מחיר ליסינג לחודש (₪)',v.monthly,'number'),
   H('מכירה'),field('f_soldTo','נמכר ל-',v.soldTo),field('f_soldDate','תאריך מכירה',v.soldDate,'date'),field('f_soldPrice','סכום מכירה (₪)',v.soldPrice,'number'),`<div class="sample" id="f_profit"></div>`,
@@ -403,7 +403,9 @@ function vehForm(v){
   for(const id of['f_ly','f_cost','f_price'])$(id).addEventListener('input',lyCalc);lyCalc();
   $('f_ly').addEventListener('change',()=>{if(val('f_ly')&&!val('f_lyDate'))$('f_lyDate').value=today()});
   {const ua=navigator.userAgent,ios=/iphone|ipad|ipod|macintosh/i.test(ua)&&!/android/i.test(ua);
-   $('lyApp').href=/android/i.test(ua)?'https://play.google.com/store/apps/details?id=com.levinew.app':'https://apps.apple.com/il/app/id1478184705';
+   const play='https://play.google.com/store/apps/details?id=com.levinew.app';
+   $('lyApp').href=/android/i.test(ua)?'intent://#Intent;package=com.levinew.app;S.browser_fallback_url='+encodeURIComponent(play)+';end':'https://apps.apple.com/il/app/id1478184705';
+   if(/android/i.test(ua))$('lyApp').removeAttribute('target');
    const cp=()=>{const n=val('f_plate').replace(/\D/g,'');if(n)navigator.clipboard?.writeText(n).then(()=>toast('מספר הרישוי הועתק'),()=>{})};
    $('lyApp').addEventListener('click',cp);$('lyWeb').addEventListener('click',cp);}
   whoLine(v,'f_who');
