@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.3</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.4</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -290,6 +290,9 @@ async function loadAll(){
   }
   await loadTeam();
   loaded=true;render();
+  // repair: a car marked sold whose sale deal was cancelled goes back to stock
+  if(canWrite)for(const v of S.vehicles){const ds=S.deals.filter(d=>d.vehicleId===v.id);
+    if(v.status==='sold'&&ds.length&&!ds.some(d=>d.status==='closed')&&ds.some(d=>d.status==='cancel')){await put('vehicles',{...v,status:'available',soldTo:'',soldDate:'',soldPrice:'',xferDone:false,xferDate:''});toast('רכב שעסקתו בוטלה הוחזר למלאי: '+vName(v))}}
   const ch=sb.channel('org-'+ORG);
   for(const col of['vehicles','customers','deals'])
     ch.on('postgres_changes',{event:'*',schema:'public',table:col,filter:'org_id=eq.'+ORG},p=>{
@@ -731,7 +734,7 @@ function cancelVehicle(d){
   const other=S.deals.some(x=>x.id!==d.id&&x.vehicleId===v.id&&['nego','signed','closed'].includes(x.status));
   if(other)return;
   const nv={...v,status:'available'};
-  if(v.status==='sold'){nv.soldTo='';nv.soldDate='';nv.soldPrice='';nv.xferDone=false;nv.xferDate=''}
+  if(v.status==='sold'||v.soldDate||v.soldPrice){nv.soldTo='';nv.soldDate='';nv.soldPrice='';nv.xferDone=false;nv.xferDate=''}
   put('vehicles',nv);
 }
 function syncVehicle(d){
