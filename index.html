@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tomer – ניהול מגרש רכבים</title>
+<title>תומר ניהול ציי רכב</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ label{display:block;font-size:14px;color:var(--mut)}
 <meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tomer">
+<meta name="apple-mobile-web-app-title" content="תומר ציי רכב">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.9</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.0</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -66,7 +66,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 #gate .err{color:var(--acc);font-size:14px;min-height:1em}
 .lnk{background:none;color:var(--acc);padding:0;min-height:0;text-decoration:underline}
 </style>
-<div id="gate"><div><div class="logo"><i></i>Tomer</div>
+<div id="gate"><div><div class="logo"><i></i>תומר ניהול ציי רכב</div>
 <div id="splash" style="display:grid;place-items:center;gap:14px;color:#aaa"><span class="spin"></span>טוען…</div>
 <form class="card" id="authForm" style="display:none"><h2 id="aTitle">כניסה למערכת</h2>
 <div><label for="aMail">אימייל</label><input id="aMail" type="email" autocomplete="email" required></div>
@@ -78,7 +78,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 <div><label for="orgName">שם העסק</label><input id="orgName" required placeholder="לדוגמה: מגרש הדרום בע״מ"></div>
 <button class="p">הקמת עסק</button><button type="button" class="lnk" id="orgOut">התנתקות</button><div class="err" id="oErr"></div></form>
 </div></div>
-<main><div id="demoBar" class="box" style="display:none;margin-bottom:14px;background:var(--acc);color:#fff;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>מצב הדגמה</b><div style="font-size:14px">הנתונים כאן לדוגמה בלבד ולא נשמרים. סגירת המערכת או הכפתור מחזירים לנתונים האמיתיים.</div></div><button type="button" id="demoEnd" style="background:#fff;color:#111">סיום הדגמה</button></div><div id="instBar" class="box" style="display:none;margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><b>התקנת Tomer בטלפון</b><div class="sample" id="instTxt"></div></div><div class="row"><button class="p" id="instBtn" type="button" style="display:none">התקנה</button><button type="button" id="instX" aria-label="סגירה">✕</button></div></div></div><div id="roBanner" class="box" style="display:none;margin-bottom:14px">יש לך הרשאת צפייה בלבד. כדי להוסיף או לערוך נתונים, בקשו מבעל העסק הרשאת עריכה.</div>
+<main><div id="demoBar" class="box" style="display:none;margin-bottom:14px;background:var(--acc);color:#fff;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>מצב הדגמה</b><div style="font-size:14px">הנתונים כאן לדוגמה בלבד ולא נשמרים. סגירת המערכת או הכפתור מחזירים לנתונים האמיתיים.</div></div><button type="button" id="demoEnd" style="background:#fff;color:#111">סיום הדגמה</button></div><div id="instBar" class="box" style="display:none;margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><b>התקנת תומר ניהול ציי רכב בטלפון</b><div class="sample" id="instTxt"></div></div><div class="row"><button class="p" id="instBtn" type="button" style="display:none">התקנה</button><button type="button" id="instX" aria-label="סגירה">✕</button></div></div></div><div id="roBanner" class="box" style="display:none;margin-bottom:14px">יש לך הרשאת צפייה בלבד. כדי להוסיף או לערוך נתונים, בקשו מבעל העסק הרשאת עריכה.</div>
 
 <style>
 .hero{background:var(--acc);color:#fff;border-radius:18px;padding:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-bottom:18px;overflow:hidden}
@@ -677,11 +677,11 @@ $('invForm').onsubmit=async e=>{e.preventDefault();const email=val('invMail').to
   const {error}=await sb.from('invites').upsert({org_id:ORG,email,role:val('invRole')},{onConflict:'org_id,email'});
   if(error){toast('ההזמנה לא נשמרה');return}$('invMail').value='';showInvite(email);await loadTeam();render()};
 const joinUrl=email=>location.href.split('#')[0].split('?')[0]+'?join='+encodeURIComponent(email);
-function showInvite(email){const u=joinUrl(email),t=`הוזמנת להצטרף ל-${BIZ.name||'Tomer'}. להרשמה עם האימייל ${email}: ${u}`;
+function showInvite(email){const u=joinUrl(email),t=`הוזמנת להצטרף ל-${BIZ.name||'תומר ניהול ציי רכב'}. להרשמה עם האימייל ${email}: ${u}`;
   const b=$('invOut');b.style.display='grid';b.querySelector('code').textContent=u;
   $('invCopy').onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('הקישור הועתק'),()=>toast('ההעתקה נחסמה'));
   $('invWa').href='https://wa.me/?text='+encodeURIComponent(t);
-  $('invMailto').href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('הזמנה ל-Tomer')+'&body='+encodeURIComponent(t);}
+  $('invMailto').href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('הזמנה לתומר ניהול ציי רכב')+'&body='+encodeURIComponent(t);}
 document.addEventListener('change',async e=>{const id=e.target.dataset?.role;if(!id)return;const {error}=await sb.from('members').update({role:e.target.value}).eq('org_id',ORG).eq('user_id',id);toast(error?'שגיאה בעדכון':'התפקיד עודכן');await loadTeam();render()});
 document.addEventListener('click',async e=>{const l=e.target.closest('[data-lnk]');if(l){showInvite(l.dataset.lnk);$('invOut').scrollIntoView({block:'nearest'});return}const b=e.target.closest('[data-rm],[data-unv]');if(!b)return;
   if(b.dataset.rm){const {error}=await sb.from('members').delete().eq('org_id',ORG).eq('user_id',b.dataset.rm);toast(error?'שגיאה':'המשתמש הוסר')}
