@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.4</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.5</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -227,6 +227,7 @@ canvas{width:100%;height:160px;border:2px dashed var(--ln);border-radius:12px;to
 .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card)}.ph img{width:100%;height:100%;object-fit:contain;display:block;background:light-dark(#ece8e5,#241c18)}.ph button{position:absolute;top:4px;inset-inline-end:4px;min-height:30px;padding:0 9px;background:rgba(0,0,0,.65);color:#fff;font-size:13px}.ph .main{position:absolute;bottom:4px;inset-inline-start:4px;background:var(--acc);color:#fff;font-size:12px;padding:1px 8px;border-radius:99px}.phadd{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed var(--ln);border-radius:10px;cursor:pointer;color:var(--mut);font-size:14px;text-align:center}.car .cph{aspect-ratio:4/3;width:100%;object-fit:contain;display:block;background:light-dark(#ece8e5,#241c18)}.invlink{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)}.invlink code{font-size:13px;direction:ltr;text-align:left}
 .notebox{background:#fff4c2;border:2px solid #f0c400;border-radius:12px;padding:10px 12px}.notebox label{color:#5a4500;font-weight:700;font-size:15px}.notebox textarea{background:#fffbe6;color:#222;border-color:#e6c200}
 .dbadge{border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700;margin:2px 0}.dbadge.lead{background:#e0261b;color:#fff;font-size:15px;box-shadow:0 0 0 3px rgba(224,38,27,.25)}.dbadge.nego{background:#ffe1c2;color:#7a3a00}.dbadge.signed{background:#dbe8ff;color:#123a8a}.dbadge.closed{background:#dff3e7;color:#11663a}
+.paysum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.paysum div{background:var(--card);border-radius:10px;padding:8px}.paysum b{display:block;font-size:17px}.paysum .due{background:#fde3e1}.paysum .due b{color:#e0261b}.paysum .okp b{color:var(--ok)}
 .doc1{border:1px solid var(--ln);border-radius:10px;padding:6px 10px;margin-bottom:6px}.docadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .cnote{background:#fff4c2;color:#3d3000;border-inline-start:4px solid #f0c400;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:500;white-space:pre-wrap}
 .chk{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px}.chk.ok{border-color:var(--ok)}.chk.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.chk .cl{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk .cl input{width:22px;min-height:22px;height:22px}
@@ -361,6 +362,11 @@ function xferPanel(v){
   $('xLink').onclick=()=>navigator.clipboard?.writeText('https://www.gov.il/he/service/ownership-vehicles-transfer').then(()=>toast('הקישור הועתק. פתחו את ספארי והדביקו בשורת הכתובת'),()=>toast('ההעתקה נחסמה'));
   $('xDone').onchange=e=>{put('vehicles',{...v,xferDone:e.target.checked,xferDate:e.target.checked?today():''});toast(e.target.checked?'סומן: הבעלות הועברה':'הסימון בוטל')};
 }
+
+// ---------- payments ----------
+const PMETH=['העברה בנקאית','מזומן','צ׳ק','אשראי','מימון','טרייד-אין','אחר'];
+const paidOf=d=>(+d.down||0)+(d.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
+const dueOf=d=>Math.max(0,(+d.price||0)-paidOf(d));
 
 // ---------- documents (customers & deals) ----------
 const DOCT=['חשבונית','קבלה','הסכם מכר','אישור העברה בנקאית','אישור העברת בעלות','צילום ת.ז. / רישיון','ייפוי כוח','אחר'];
@@ -524,6 +530,7 @@ function renderDash(){
   const al=[];const t=today();
   for(const v of vs)if(v.status!=='sold'&&v.licenseValid){const dd=(new Date(v.licenseValid)-new Date(t))/864e5;if(dd<=30)al.push(dd<0?`רישיון פג תוקף: ${vName(v)} (${v.plate})`:`רישיון יפוג בעוד ${Math.ceil(dd)} ימים: ${vName(v)}`)}
   for(const v of vs)if(v.status==='available'&&(v.buyDate||v.created)&&(Date.now()-new Date(v.buyDate||v.created))/864e5>60)al.push(`רכב במלאי מעל 60 יום: ${vName(v)}`);
+  for(const d of S.deals)if(['signed','closed'].includes(d.status)&&+d.price&&dueOf(d)>0)al.push(`יתרה לגבייה ${ils(dueOf(d))}: ${vName(V(d.vehicleId))} – ${C(d.customerId)?.name||d.customerName||''}`);
   for(const d of S.deals)if(d.status==='nego'&&!d.signature)al.push(`ממתין לחתימה: ${vName(V(d.vehicleId))} – ${C(d.customerId)?.name||''}`);
   $('alerts').innerHTML=al.length?al.slice(0,7).map(a=>`<div style="padding:6px 0;border-bottom:1px solid var(--ln)">• ${esc(a)}</div>`).join(''):'<div class="sample">אין התראות כרגע</div>';
   $('seedRow').style.display=loaded&&!DEMO&&!vs.length&&!S.customers.length?'flex':'none';
@@ -540,7 +547,7 @@ function renderDeals(){
   if(!TF[dTab])dTab='open';
   $('dTabs').innerHTML=tabs.map(([k,l])=>`<button type="button" data-tab="${k}" class="${dTab===k?'on':''}">${l} (${S.deals.filter(TF[k]).length})</button>`).join('');
   const list=S.deals.filter(TF[dTab]).sort((a,b)=>((dTab==='cancel'?b.cancelDate:b.date)||'').localeCompare((dTab==='cancel'?a.cancelDate:a.date)||''));
-  $('dRows').innerHTML=list.length?list.map(d=>`<tr><td>${esc(MODE[d.type])}</td><td>${esc(vName(V(d.vehicleId)))}</td><td>${esc(C(d.customerId)?.name||d.customerName||'—')}</td><td>${esc(ils(dealSum(d)))}</td><td><span class="tag ${d.status==='closed'||d.status==='signed'?'av':d.status==='cancel'?'rn':'rs'}">${esc(DST[d.status])}</span>${d.status==='cancel'?`<div class="sample">בוטלה ${fd(d.cancelDate)}${d.cancelReason?' · '+esc(d.cancelReason):''}</div>`:''}${d.signature?' ✍️':''}${(d.docs||[]).length?' 📄'+d.docs.length:''}</td><td>${esc(d.date)}</td><td><button type="button" data-ed="${esc(d.id)}">פתח</button> <button type="button" data-ct="${esc(d.id)}">הסכם</button></td></tr>`).join(''):`<tr><td colspan="7" class="sample">אין עסקאות עדיין</td></tr>`;
+  $('dRows').innerHTML=list.length?list.map(d=>`<tr><td>${esc(MODE[d.type])}</td><td>${esc(vName(V(d.vehicleId)))}${d.notes?`<div class="cnote" style="margin-top:4px">📝 ${esc(d.notes.length>160?d.notes.slice(0,160)+'…':d.notes)}</div>`:''}</td><td>${esc(C(d.customerId)?.name||d.customerName||'—')}</td><td><b>${esc(ils(dealSum(d)))}</b>${d.status!=='cancel'&&+d.price?(dueOf(d)>0?`<div class="sample">שולם ${esc(ils(paidOf(d)))}</div><div style="color:#e0261b;font-weight:700">יתרה ${esc(ils(dueOf(d)))}</div>`:`<div style="color:var(--ok);font-weight:700">שולם במלואו</div>`):''}</td><td><span class="tag ${d.status==='closed'||d.status==='signed'?'av':d.status==='cancel'?'rn':'rs'}">${esc(DST[d.status])}</span>${d.status==='cancel'?`<div class="sample">בוטלה ${fd(d.cancelDate)}${d.cancelReason?' · '+esc(d.cancelReason):''}</div>`:''}${d.signature?' ✍️':''}${(d.docs||[]).length?' 📄'+d.docs.length:''}</td><td>${esc(d.date)}</td><td><button type="button" data-ed="${esc(d.id)}">פתח</button> <button type="button" data-ct="${esc(d.id)}">הסכם</button></td></tr>`).join(''):`<tr><td colspan="7" class="sample">אין עסקאות עדיין</td></tr>`;
 }
 function renderCust(){
   const q=$('cq').value.trim();
@@ -712,10 +719,11 @@ function dealForm(d,vid){
   const cOpts=[['','בחרו לקוח']].concat(S.customers.map(c=>[c.id,c.name+' · '+(c.phone||'')]));
   const body=[`<input type="hidden" id="d_type" value="sale">`,(d.status==='cancel'?`<div class="w dbadge lead">העסקה בוטלה ב-${fd(d.cancelDate)}${d.cancelBy?' ע״י '+esc(nm(d.cancelBy)):''}${d.cancelReason?'<br>סיבה: '+esc(d.cancelReason):''}</div><input type="hidden" id="d_status" value="cancel">`:field('d_status','סטטוס',d.status,'',Object.entries(DST).filter(([k])=>k!=='cancel'))),field('d_veh','רכב',d.vehicleId,'',vOpts,true),field('d_cust','לקוח',d.customerId,'',cOpts,true),
   `<div class="w sample" id="d_hint"></div>`,
-  field('d_price','מחיר מכירה (₪)',d.price,'number'),field('d_down','מקדמה (₪)',d.down,'number'),field('d_date','תאריך העסקה',d.date,'date'),field('d_notes','הערות',d.notes,'area',null,true),`<h3 class="w fh">מסמכים</h3><div class="w" id="dDocs"></div>`,`<div class="w sample" id="d_who"></div>`].join('');
+  field('d_price','מחיר מכירה (₪)',d.price,'number'),field('d_down','מקדמה (₪)',d.down,'number'),field('d_date','תאריך העסקה',d.date,'date'),field('d_notes','הערות',d.notes,'area',null,true),`<h3 class="w fh">תשלומים</h3><div class="w" id="dPays"></div>`,`<h3 class="w fh">מסמכים</h3><div class="w" id="dDocs"></div>`,`<div class="w sample" id="d_who"></div>`].join('');
   const ddocs=[...(d.docs||[])];
+  const pays=JSON.parse(JSON.stringify(d.payments||[]));
   const save=()=>{if(!val('d_veh')||!val('d_cust')){toast('יש לבחור רכב ולקוח');return false}
-    const nd={...d,type:'sale',status:val('d_status'),vehicleId:val('d_veh'),customerId:val('d_cust'),price:val('d_price'),down:val('d_down'),date:val('d_date')||d.date||today(),notes:val('d_notes'),docs:ddocs};
+    const nd={...d,type:'sale',status:val('d_status'),vehicleId:val('d_veh'),customerId:val('d_cust'),price:val('d_price'),down:val('d_down'),date:val('d_date')||d.date||today(),notes:val('d_notes'),docs:ddocs,payments:pays};
     put('deals',nd);syncVehicle(nd);toast('העסקה נשמרה')};
   save.del=()=>{del('deals',d.id);toast('העסקה נמחקה')};
   open(isNew?'עסקה חדשה':'עסקה – '+vName(V(d.vehicleId)),body,d.status==='cancel'?`<button type="button" class="d" id="dRestore">שחזור העסקה</button><button value="x">סגירה</button>`:`<button class="p" value="save">שמירה</button>${isNew?'':'<button type="button" id="dCancel" style="background:#e0261b;color:#fff">ביטול עסקה</button>'}<button type="button" id="newCustInline">+ לקוח חדש</button>`,save);
@@ -725,6 +733,17 @@ function dealForm(d,vid){
     $('cxGo').onclick=()=>{const nd={...d,status:'cancel',cancelDate:today(),cancelReason:val('cxReason'),cancelBy:ME,prevStatus:d.status};put('deals',nd);cancelVehicle(nd);dlg.close();toast('העסקה בוטלה והרכב חזר למלאי')}};
   if($('dRestore'))$('dRestore').onclick=()=>{const nd={...d,status:d.prevStatus&&d.prevStatus!=='cancel'?d.prevStatus:'lead',restoredDate:today()};put('deals',nd);syncVehicle(nd);dlg.close();toast('העסקה שוחזרה')};
   whoLine(d,'d_who');docBox('dDocs',ddocs,'d-'+d.id);
+  const drawPays=()=>{const price=+val('d_price')||0,down=+val('d_down')||0,paid=down+pays.reduce((a,p)=>a+(+p.amount||0),0),due=price-paid;
+    $('dPays').innerHTML=`<div class="paysum"><div><span class="sample">מחיר</span><b>${esc(ils(price))}</b></div><div><span class="sample">שולם</span><b>${esc(ils(paid))}</b></div><div class="${due>0?'due':'okp'}"><span class="sample">${due>0?'יתרה לתשלום':'יתרה'}</span><b>${esc(ils(Math.max(0,due)))}</b></div></div>
+    ${down?`<div class="doc1"><b>${esc(ils(down))}</b> · מקדמה</div>`:''}
+    ${pays.map((p,i)=>`<div class="doc1 row" style="justify-content:space-between"><div><b>${esc(ils(p.amount))}</b> · ${esc(p.method)} · ${fd(p.date)}${p.note?`<div class="sample">${esc(p.note)}</div>`:''}</div>${canWrite?`<button type="button" class="tag" data-px="${i}" aria-label="מחיקת תשלום">✕</button>`:''}</div>`).join('')}
+    ${canWrite&&d.status!=='cancel'?`<div class="docadd"><input data-pa type="number" step="any" inputmode="decimal" placeholder="סכום ₪" style="flex:1 1 100px;width:auto"><select data-pm style="width:auto">${PMETH.map(m=>`<option>${m}</option>`).join('')}</select><input data-pd type="date" value="${today()}" style="width:auto"><input data-pn placeholder="הערה (למשל: חצי שני אחרי העברת בעלות)" style="flex:1 1 100%"><button type="button" class="lybtn" data-padd>+ הוספת תשלום</button></div>`:''}`};
+  drawPays();
+  for(const id of['d_price','d_down'])$(id).addEventListener('input',drawPays);
+  $('dPays').onclick=e=>{const b=e.target;const box=$('dPays');
+    if(b.matches('[data-padd]')){const amount=box.querySelector('[data-pa]').value;if(!+amount){toast('הזינו סכום');return}
+      pays.push({amount,method:box.querySelector('[data-pm]').value,date:box.querySelector('[data-pd]').value||today(),note:box.querySelector('[data-pn]').value.trim(),by:ME});drawPays();toast('התשלום נוסף. לחצו שמירה.')}
+    if(b.dataset.px!==undefined){pays.splice(+b.dataset.px,1);drawPays()}};
   $('d_veh').onchange=()=>{const v=V(val('d_veh'));if(!v)return;if(!val('d_price'))$('d_price').value=v.price||'';$('d_hint').textContent=`מחיר מבוקש: ${priceOf(v)}${v.cost?' · עלות: '+ils(v.cost):''}`};
   $('d_veh').onchange();
   if($('newCustInline'))$('newCustInline').onclick=()=>{dlg.close();custForm()};
