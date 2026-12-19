@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.1</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.2</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -571,7 +571,7 @@ function vehForm(v){
   const checks=JSON.parse(JSON.stringify(v.checks||{}));
   const body=[H('תמונות'),`<div class="w"><div class="phs" id="phs"></div><input type="file" id="phIn" accept="image/*" multiple hidden></div>`,`<div class="w plate"><div><label for="f_plate">מספר רישוי</label><input id="f_plate" inputmode="numeric" value="${esc(v.plate)}" placeholder="לדוגמה 12-345-67"></div><button type="button" class="d" id="govBtn">שליפה ממשרד הרישוי</button></div><div class="w gov" id="govMsg">${v.govAt?'נתונים נשלפו ממאגר משרד התחבורה ב-'+esc(v.govAt):''}</div>`,
   `<div class="w">${dealBadge(v)}</div>`,`<div class="w notebox"><label for="f_notes">📝 הערות חשובות על הרכב</label><textarea id="f_notes" rows="3" placeholder="למשל: שריטה בדלת אחורית, צריך טיפול 10,000, המוכר מחכה לכסף עד יום ה׳">${esc(v.notes||'')}</textarea></div>`,
-  H('פרטי הרכב'),field('f_make','יצרן',v.make),field('f_model','דגם',v.model),field('f_trim','רמת גימור',v.trim),field('f_year','שנת ייצור',v.year,'number'),field('f_km','קילומטראז׳ עדכני (נמדד ברכב)',v.km,'number'),field('f_kmDate','תאריך מדידה',v.kmDate,'date'),field('f_kmGov','ק״מ בטסט האחרון (משרד הרישוי)',v.kmGov,'number'),`<div class="w ly" id="kmOut"></div>`,field('f_hand','יד',v.hand,'number'),
+  H('פרטי הרכב'),field('f_make','יצרן',v.make),field('f_model','דגם',v.model),field('f_trim','רמת גימור',v.trim),field('f_year','שנת ייצור',v.year,'number'),field('f_km','קילומטראז׳ עדכני (נמדד ברכב)',v.km,'number'),field('f_kmDate','תאריך מדידה',v.kmDate,'date'),field('f_kmGov','ק״מ בטסט האחרון (משרד הרישוי)',v.kmGov,'number'),`<div class="w ly" id="kmOut"></div>`,field('f_hand','יד (בלי בעלות סוחר)',v.hand,'number'),`<div class="w ly" id="ownOut"></div>`,
   field('f_color','צבע',v.color),field('f_gear','תיבת הילוכים',v.gear,'',[['אוטומט','אוטומט'],['ידני','ידני']]),field('f_fuel','דלק',v.fuel),field('f_owner','סוג בעלות',v.ownership),
   field('f_vin','מספר שלדה',v.vin),field('f_road','עלייה לכביש',v.roadDate),field('f_test','טסט אחרון',v.testDate,'date'),field('f_valid','תוקף רישיון',v.licenseValid,'date'),
   H('רכישה'),field('f_from','נקנה מ-',v.boughtFrom),field('f_fromPh','טלפון המוכר',v.boughtFromPhone,'tel'),field('f_buyDate','תאריך קנייה',v.buyDate,'date'),field('f_cost','עלות רכישה (₪)',v.cost,'number'),
@@ -614,6 +614,9 @@ function vehForm(v){
    const cp=()=>{const n=val('f_plate').replace(/\D/g,'');if(n)navigator.clipboard?.writeText(n).then(()=>toast('מספר הרישוי הועתק'),()=>{})};
    $('lyApp').addEventListener('click',cp);$('lyWeb').addEventListener('click',cp);}
   whoLine(v,'f_who');
+  const drawOwn=()=>{const o=$('ownOut');if(!o)return;const h=v.ownHist||[];if(!h.length){o.textContent='';return}
+    o.innerHTML='היסטוריית בעלויות: '+h.map(x=>{const dl=x.t==='סוחר';const dt=x.d.length===6?x.d.slice(4)+'/'+x.d.slice(0,4):x.d;return `<span class="tag" style="margin:2px;${dl?'opacity:.6':''}">${esc(dt)} · ${esc(x.t)}${dl?' (לא נספר)':''}</span>`}).join('')};
+  drawOwn();
   const kmChk=()=>{const c=+val('f_km'),g=+val('f_kmGov'),o=$('kmOut');if(!o)return;if(c&&g&&c<g){o.textContent=`⚠ הקילומטראז׳ העדכני נמוך מזה שנרשם בטסט (${g.toLocaleString('he-IL')}). כדאי לבדוק חשד להחזרת מונה.`;o.className='w ly warn'}else if(c&&g){o.textContent=`נסעו ${(c-g).toLocaleString('he-IL')} ק״מ מאז הטסט האחרון.`;o.className='w ly'}else{o.textContent='';o.className='w ly'}};
   for(const id of['f_km','f_kmGov'])$(id).addEventListener('input',kmChk);kmChk();
   $('f_km').addEventListener('change',()=>{if(val('f_km')&&!val('f_kmDate'))$('f_kmDate').value=today()});
@@ -656,7 +659,7 @@ function vehForm(v){
       if(!g){msg.textContent='הרכב לא נמצא במאגר (המאגר כולל רכב פרטי ומסחרי פעיל).';return}
       const set=(id,x)=>{if(x!==undefined&&x!==null&&x!=='')$(id).value=x};
       set('f_plate',n);set('f_make',g.make);set('f_model',g.model);set('f_trim',g.trim);set('f_year',g.year);set('f_color',g.color);set('f_fuel',g.fuel);set('f_owner',g.ownership);
-      set('f_vin',g.vin);set('f_road',g.roadDate);set('f_test',g.testDate);set('f_valid',g.licenseValid);set('f_kmGov',g.km);set('f_hand',g.hand);
+      set('f_vin',g.vin);if(g.own)v.ownHist=g.own;drawOwn();set('f_road',g.roadDate);set('f_test',g.testDate);set('f_valid',g.licenseValid);set('f_kmGov',g.km);set('f_hand',g.hand);
       v.govAt=new Date().toLocaleString('he-IL');
       msg.textContent=`נשלף בהצלחה: ${g.make} ${g.model} ${g.year}`+(g.km?`, ${(+g.km).toLocaleString('he-IL')} ק״מ בטסט האחרון`:', קילומטראז׳ לא קיים במאגר')+'. הזינו את הקילומטראז׳ העדכני מהרכב.';kmChk();
     }catch(e){
@@ -677,7 +680,9 @@ async function govLookup(n){
   const make=String(rec.tozeret_nm||'').split(' ')[0];
   const rd=String(rec.moed_aliya_lakvish||'');
   return {make,model:rec.kinuy_mishari||rec.degem_nm,trim:rec.ramat_gimur,year:rec.shnat_yitzur,color:rec.tzeva_rechev,fuel:rec.sug_delek_nm,ownership:rec.baalut,vin:rec.misgeret,
-    roadDate:rd.replace('-','/'),testDate:rec.mivchan_acharon_dt,licenseValid:rec.tokef_dt,km:h1[0]?.kilometer_test_aharon,hand:h2.length||undefined};
+    roadDate:rd.replace('-','/'),testDate:rec.mivchan_acharon_dt,licenseValid:rec.tokef_dt,km:h1[0]?.kilometer_test_aharon,
+    hand:h2.length?h2.filter(o=>String(o.baalut||'').trim()!=='סוחר').length||1:undefined,
+    own:[...h2].sort((a,b)=>(a.baalut_dt||0)-(b.baalut_dt||0)).map(o=>({d:String(o.baalut_dt||''),t:String(o.baalut||'')}))};
 }
 function custForm(c){
   c=c||{id:uid(),source:'פייסבוק',created:today()};
