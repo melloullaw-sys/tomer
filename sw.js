@@ -1,6 +1,6 @@
 // Service worker: keeps the app shell available and makes the site installable.
 // Data (Supabase, data.gov.il) always goes to the network.
-const CACHE = 'tomer-v1';
+const CACHE = 'tomer-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
