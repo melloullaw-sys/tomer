@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.8</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.9</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -78,7 +78,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 <div><label for="orgName">שם העסק</label><input id="orgName" required placeholder="לדוגמה: מגרש הדרום בע״מ"></div>
 <button class="p">הקמת עסק</button><button type="button" class="lnk" id="orgOut">התנתקות</button><div class="err" id="oErr"></div></form>
 </div></div>
-<main><div id="instBar" class="box" style="display:none;margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><b>התקנת Tomer בטלפון</b><div class="sample" id="instTxt"></div></div><div class="row"><button class="p" id="instBtn" type="button" style="display:none">התקנה</button><button type="button" id="instX" aria-label="סגירה">✕</button></div></div></div><div id="roBanner" class="box" style="display:none;margin-bottom:14px">יש לך הרשאת צפייה בלבד. כדי להוסיף או לערוך נתונים, בקשו מבעל העסק הרשאת עריכה.</div>
+<main><div id="demoBar" class="box" style="display:none;margin-bottom:14px;background:var(--acc);color:#fff;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>מצב הדגמה</b><div style="font-size:14px">הנתונים כאן לדוגמה בלבד ולא נשמרים. סגירת המערכת או הכפתור מחזירים לנתונים האמיתיים.</div></div><button type="button" id="demoEnd" style="background:#fff;color:#111">סיום הדגמה</button></div><div id="instBar" class="box" style="display:none;margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><b>התקנת Tomer בטלפון</b><div class="sample" id="instTxt"></div></div><div class="row"><button class="p" id="instBtn" type="button" style="display:none">התקנה</button><button type="button" id="instX" aria-label="סגירה">✕</button></div></div></div><div id="roBanner" class="box" style="display:none;margin-bottom:14px">יש לך הרשאת צפייה בלבד. כדי להוסיף או לערוך נתונים, בקשו מבעל העסק הרשאת עריכה.</div>
 
 <style>
 .hero{background:var(--acc);color:#fff;border-radius:18px;padding:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-bottom:18px;overflow:hidden}
@@ -110,7 +110,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 <div class="box"><h3>צינור עסקאות</h3><div id="pipe"></div></div>
 <div class="box"><h3>התראות</h3><div id="alerts"></div></div>
 </div>
-<p class="row" id="seedRow" style="margin-top:16px;display:none"><button class="d" id="seedBtn">טען נתוני דוגמה</button><span class="sample">המערכת ריקה. אפשר לטעון נתוני דוגמה כדי לראות איך זה נראה.</span></p>
+<p class="row" id="seedRow" style="margin-top:16px;display:none"><button class="d" id="seedBtn">הצגת הדגמה</button><span class="sample">המערכת ריקה. אפשר להציג הדגמה עם נתונים לדוגמה. היא לא נשמרת ונעלמת בסגירת המערכת.</span></p>
 </section>
 
 <style>
@@ -238,20 +238,23 @@ const nm=id=>id?(names[id]||(id===ME?'אני':'משתמש')):'';
 function whoLine(o,el){const e=$(el);if(!e||!o.createdBy&&!o.updatedBy)return;const f=t=>t?new Date(t).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'';e.textContent=`נוצר ע״י ${nm(o.createdBy)||'—'}`+(o.updatedBy?` · עודכן לאחרונה ע״י ${nm(o.updatedBy)} ${f(o.updatedAt)}`:'')}
 
 // ---------- storage (Supabase) ----------
+let DEMO=false,REAL=null;
 async function put(col,obj){
-  if(!canWrite){toast('אין לך הרשאת עריכה');return}
+  if(!canWrite&&!DEMO){toast('אין לך הרשאת עריכה');return}
   const now=new Date().toISOString();
   obj={...obj,updatedAt:now,updatedBy:ME};
   if(!obj.createdBy)obj.createdBy=ME;
   const arr=S[col],i=arr.findIndex(x=>x.id===obj.id);
   if(i>=0)arr[i]=obj;else arr.push(obj);
   render();
+  if(DEMO)return;
   const {error}=await sb.from(col).upsert({org_id:ORG,id:obj.id,data:obj,updated_at:now},{onConflict:'org_id,id'});
   if(error){toast('שגיאה בשמירה');console.error(error)}
 }
 async function del(col,id){
   if(!canWrite){toast('אין לך הרשאת עריכה');return}
   S[col]=S[col].filter(x=>x.id!==id);render();
+  if(DEMO)return;
   const {error}=await sb.from(col).delete().eq('org_id',ORG).eq('id',id);
   if(error)toast('שגיאה במחיקה');
 }
@@ -266,6 +269,7 @@ async function loadAll(){
   const ch=sb.channel('org-'+ORG);
   for(const col of['vehicles','customers','deals'])
     ch.on('postgres_changes',{event:'*',schema:'public',table:col,filter:'org_id=eq.'+ORG},p=>{
+      if(DEMO){REAL=null;return}
       if(p.eventType==='DELETE'){S[col]=S[col].filter(x=>x.id!==p.old.id)}
       else{const o=p.new.data,a=S[col],i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o)}
       render();
@@ -372,7 +376,7 @@ function renderDash(){
   for(const v of vs)if(v.status==='available'&&(v.buyDate||v.created)&&(Date.now()-new Date(v.buyDate||v.created))/864e5>60)al.push(`רכב במלאי מעל 60 יום: ${vName(v)}`);
   for(const d of S.deals)if(d.status==='nego'&&!d.signature)al.push(`ממתין לחתימה: ${vName(V(d.vehicleId))} – ${C(d.customerId)?.name||''}`);
   $('alerts').innerHTML=al.length?al.slice(0,7).map(a=>`<div style="padding:6px 0;border-bottom:1px solid var(--ln)">• ${esc(a)}</div>`).join(''):'<div class="sample">אין התראות כרגע</div>';
-  $('seedRow').style.display=loaded&&!vs.length&&!S.customers.length?'flex':'none';
+  $('seedRow').style.display=loaded&&!DEMO&&!vs.length&&!S.customers.length?'flex':'none';
 }
 function renderInv(){
   const q=$('q').value.trim(),m=$('fMode').value,st=$('fSt').value;
@@ -604,6 +608,10 @@ $('aiForm').onsubmit=e=>{e.preventDefault();const q=val('aiIn');if(!q)return;$('
 addMsg('שלום! אני מכיר את המלאי, הלקוחות והעסקאות במגרש. אפשר לשאול אותי שאלות, לבקש דוחות או ניסוח מודעות.');
 
 // ---------- seed (user-initiated) ----------
+$('demoEnd').onclick=async()=>{DEMO=false;$('demoBar').style.display='none';
+  if(REAL){S.vehicles=REAL.vehicles;S.customers=REAL.customers;S.deals=REAL.deals}REAL=null;render();
+  for(const col of['vehicles','customers','deals']){const {data}=await sb.from(col).select('data').eq('org_id',ORG).limit(5000);if(data)S[col]=data.map(r=>r.data)}
+  render();toast('חזרה לנתונים האמיתיים')};
 $('seedBtn').onclick=async()=>{
   const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
   const vs=[['טויוטה','קאמרי',2021,'123-45-678',62000,1,'שחור','sale','available',118000,134900,0,0,-75],['יונדאי','סונטה',2020,'234-56-789',88000,2,'לבן','sale','reserved',72000,84900,0,0,-20],['קיה','פיקנטו',2023,'345-67-890',21000,1,'אדום','rent','rented',52000,0,169,0,-40],['סקודה','אוקטביה',2022,'456-78-901',45000,1,'כסוף','lease','rented',98000,0,0,2490,-90],['מאזדה','3',2019,'567-89-012',104000,2,'כחול','sale','available',58000,67900,0,0,-12],['טסלה','Model 3',2023,'678-90-123',30000,1,'לבן','lease','available',165000,0,0,3890,-5],['יונדאי','i20',2022,'789-01-234',38000,1,'אפור','rent','available',61000,0,189,0,-30],['טויוטה','קורולה היברידית',2021,'890-12-345',71000,1,'כסוף','sale','sold',89000,104900,0,0,-60]]
@@ -612,8 +620,10 @@ $('seedBtn').onclick=async()=>{
   .map(([name,phone,city,source])=>({id:uid(),name,phone,city,source,created:today()}));
   const ds=[{type:'sale',status:'nego',v:1,c:0,price:83000,down:5000,date:d(-3)},{type:'rent',status:'active',v:2,c:1,daily:169,days:14,start:d(-12),end:d(2),date:d(-12)},{type:'lease',status:'active',v:3,c:2,monthly:2490,months:36,down:7500,start:d(-80),end:d(1000),date:d(-80)},{type:'sale',status:'closed',v:7,c:3,price:101000,date:d(-8)},{type:'lease',status:'lead',v:5,c:4,monthly:3890,months:24,date:d(-1)},{type:'rent',status:'closed',v:6,c:1,daily:189,days:5,start:d(-25),end:d(-20),date:d(-25)}]
   .map(x=>({id:uid(),type:x.type,status:x.status,vehicleId:vs[x.v].id,customerId:cs[x.c].id,price:x.price||'',down:x.down||'',daily:x.daily||'',days:x.days||'',monthly:x.monthly||'',months:x.months||'',start:x.start||'',end:x.end||'',date:x.date}));
-  for(const v of vs)await put('vehicles',v);for(const c of cs)await put('customers',c);for(const x of ds)await put('deals',x);
-  toast('נתוני דוגמה נטענו');
+  REAL={vehicles:S.vehicles,customers:S.customers,deals:S.deals};DEMO=true;
+  const st=o=>({...o,createdBy:ME,updatedBy:ME,updatedAt:new Date().toISOString()});
+  S.vehicles=vs.map(st);S.customers=cs.map(st);S.deals=ds.map(st);
+  $('demoBar').style.display='flex';render();toast('מצב הדגמה: הנתונים לא נשמרים');
 };
 
 // ---------- events / routing ----------
