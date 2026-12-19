@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.1</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.2</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -225,6 +225,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .doc{grid-column:1/-1;background:light-dark(#fff,#1a1411);border:1px solid var(--ln);border-radius:12px;padding:16px;font-size:15px;white-space:pre-wrap}
 canvas{width:100%;height:160px;border:2px dashed var(--ln);border-radius:12px;touch-action:none;background:light-dark(#fff,#1a1411)}
 .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button{position:absolute;top:4px;inset-inline-end:4px;min-height:30px;padding:0 9px;background:rgba(0,0,0,.65);color:#fff;font-size:13px}.ph .main{position:absolute;bottom:4px;inset-inline-start:4px;background:var(--acc);color:#fff;font-size:12px;padding:1px 8px;border-radius:99px}.phadd{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed var(--ln);border-radius:10px;cursor:pointer;color:var(--mut);font-size:14px;text-align:center}.car .cph{aspect-ratio:320/130;width:100%;object-fit:cover;display:block;background:var(--card)}.invlink{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)}.invlink code{font-size:13px;direction:ltr;text-align:left}
+.chk{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px}.chk.ok{border-color:var(--ok)}.chk.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.chk .cl{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk .cl input{width:22px;min-height:22px;height:22px}
 .lybtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc2);color:var(--bg);font-weight:600;text-decoration:none}.lybtn.alt{background:var(--card);color:var(--ink)}
 .ly{font-size:14px;color:var(--mut)}.ly.warn{color:var(--acc);font-weight:600}
 .plate{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.plate>div{flex:1 1 180px}.plate input{font-size:22px;font-weight:700;letter-spacing:1px;background:#ffd400;color:#111;border:2px solid #111;text-align:center}.gov{font-size:14px;color:var(--mut)}.gov a{color:var(--acc)}.fh{font-size:16px;margin-top:6px;padding-top:10px;border-top:1px solid var(--ln)}
@@ -320,6 +321,16 @@ function hydratePhotos(){clearTimeout(hyd);hyd=setTimeout(async()=>{
   for(const e of els){const u=PURL[e.dataset.ph]?.url;if(u&&e.src!==u&&u.startsWith('https://'))e.src=u}
 },30)}
 
+// ---------- pre-purchase checks ----------
+const CHECKS=[
+ {k:'ins',l:'עבר ביטוחי (מרכז הסליקה)',u:'https://infocar.co.il/',h:'דוח INFOCAR של מרכז הסליקה, 12 ש״ח. מפיק רק בעל הרכב, לבקש מהמוכר.'},
+ {k:'lien',l:'משכון / שעבוד',u:'https://www.gov.il/he/service/pawn_perusal',h:'עיון במשכונות ברשם המשכונות (בתשלום). שעבוד נבדק גם במשרד הרישוי.'},
+ {k:'stolen',l:'רכב גנוב',u:'https://www.gov.il/he/service/licence_plate_stolen_vehicle_identification',h:'בדיקה חינמית במאגר המשטרה לפי מספר רישוי.'},
+ {k:'cardna',l:'דוח CarDNA',u:'https://cardna.co.il/',h:'דוח מרוכז בתשלום: בעלויות, תביעות, משכונות, טוטאל לוס.'},
+ {k:'garage',l:'בדיקה במכון',u:'',h:'בדיקה מכנית במכון בדיקה מורשה.'}];
+const chkStat=v=>{const c=v.checks||{};const done=CHECKS.filter(x=>c[x.k]?.done).length;const bad=CHECKS.some(x=>c[x.k]?.done&&c[x.k]?.res==='bad');return{done,bad}};
+async function openFile(path){try{const {data}=await sb.storage.from(BUCKET).createSignedUrl(path,600);if(data?.signedUrl&&data.signedUrl.startsWith('https://'))window.open(data.signedUrl,'_blank','noopener');else toast('לא ניתן לפתוח את הקובץ')}catch(e){toast('לא ניתן לפתוח את הקובץ')}}
+
 // ---------- helpers ----------
 const V=id=>S.vehicles.find(v=>v.id===id);
 const C=id=>S.customers.find(c=>c.id===id);
@@ -361,8 +372,8 @@ function renderRep(){
     kpi=[['רכבים שנמכרו',L.length],['סה״כ מכירות',ils(tr)],['רווח',ils(tp)],['רווח ממוצע לרכב',L.length?ils(tp/L.length):'—']];
   }else if(type==='stock'){
     title='דוח מלאי';const L=S.vehicles.filter(v=>v.status!=='sold').sort((x,y)=>(x.buyDate||'').localeCompare(y.buyDate||''));
-    cols=['רכב','מספר רישוי','ק״מ','ייעוד','סטטוס','תאריך קנייה','ימים במלאי','מחיר קנייה','מחיר מבוקש','מחירון לוי יצחק'];
-    rows=L.map(v=>[vName(v),v.plate||'',+v.km||'',MODE[v.mode]||'',VST[v.status]?.[0]||'',fd(v.buyDate),v.buyDate?Math.max(0,Math.round((new Date(today())-new Date(v.buyDate))/864e5)):'',+v.cost||0,v.mode==='sale'?+v.price||0:v.mode==='rent'?(+v.daily||0)+' ליום':(+v.monthly||0)+' לחודש',+v.lyPrice||'']);
+    cols=['רכב','מספר רישוי','ק״מ','ייעוד','סטטוס','תאריך קנייה','ימים במלאי','מחיר קנייה','מחיר מבוקש','מחירון לוי יצחק','בדיקות'];
+    rows=L.map(v=>[vName(v),v.plate||'',+v.km||'',MODE[v.mode]||'',VST[v.status]?.[0]||'',fd(v.buyDate),v.buyDate?Math.max(0,Math.round((new Date(today())-new Date(v.buyDate))/864e5)):'',+v.cost||0,v.mode==='sale'?+v.price||0:v.mode==='rent'?(+v.daily||0)+' ליום':(+v.monthly||0)+' לחודש',+v.lyPrice||'',(()=>{const c=chkStat(v);return `${c.done}/${CHECKS.length}${c.bad?' ⚠':''}`})()]);
     const sale=L.filter(v=>v.mode==='sale');
     kpi=[['רכבים במלאי',L.length],['עלות המלאי',ils(L.reduce((s,v)=>s+(+v.cost||0),0))],['שווי מבוקש (מכירה)',ils(sale.reduce((s,v)=>s+(+v.price||0),0))],['רווח צפוי (מכירה)',ils(sale.reduce((s,v)=>s+((+v.price||0)-(+v.cost||0)),0))]];
   }else if(type==='income'){
@@ -472,7 +483,7 @@ function renderDash(){
 function renderInv(){
   const q=$('q').value.trim(),m=$('fMode').value,st=$('fSt').value;
   const list=S.vehicles.filter(v=>(!m||v.mode===m)&&(!st||v.status===st)&&(!q||[v.make,v.model,v.plate,v.year].join(' ').includes(q))).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
-  $('cars').innerHTML=list.length?list.map(v=>`<article class="car">${v.photos?.length?`<img class="cph" alt="${esc(vName(v))}" data-ph="${esc(v.photos[0])}">`:carSvg(v.color)}<div class="b"><div class="row"><span class="tag ${VST[v.status]?.[1]}">${esc(VST[v.status]?.[0])}</span><span class="tag">${esc(MODE[v.mode])}</span></div><h3>${esc(v.make)} ${esc(v.model)}</h3><div class="m">${esc(v.year)} · ${(+v.km||0).toLocaleString('he-IL')} ק״מ · יד ${esc(v.hand)} · ${esc(v.gear)} · ${esc(v.plate)}</div>${v.lyPrice&&v.status!=='sold'?`<div class="m">מחירון לוי יצחק: ${esc(ils(v.lyPrice))}${v.mode==='sale'&&+v.price>v.lyPrice*1.05?' · <b style="color:var(--acc)">מעל המחירון</b>':''}</div>`:''}<div class="pr">${v.status==='sold'&&v.soldPrice?'נמכר ב-'+esc(ils(v.soldPrice)):esc(priceOf(v))}</div>${v.status==='sold'&&v.soldPrice&&v.cost?`<div class="m">רווח ${esc(ils(v.soldPrice-v.cost))} · ${esc(v.soldTo||'')} · ${esc(v.soldDate||'')}</div>`:v.boughtFrom?`<div class="m">נקנה מ${esc(v.boughtFrom)}${v.buyDate?' ב-'+esc(v.buyDate):''}${v.cost?' · עלות '+esc(ils(v.cost)):''}</div>`:''}</div><div class="a"><button data-ev="${esc(v.id)}">עריכה</button><button data-dv="${esc(v.id)}">עסקה</button><button data-av="${esc(v.id)}">מודעת AI</button></div></article>`).join(''):`<div class="empty">אין רכבים להצגה. הוסיפו רכב ראשון למלאי.</div>`;
+  $('cars').innerHTML=list.length?list.map(v=>`<article class="car">${v.photos?.length?`<img class="cph" alt="${esc(vName(v))}" data-ph="${esc(v.photos[0])}">`:carSvg(v.color)}<div class="b"><div class="row"><span class="tag ${VST[v.status]?.[1]}">${esc(VST[v.status]?.[0])}</span><span class="tag">${esc(MODE[v.mode])}</span></div><h3>${esc(v.make)} ${esc(v.model)}</h3><div class="m">${esc(v.year)} · ${(+v.km||0).toLocaleString('he-IL')} ק״מ · יד ${esc(v.hand)} · ${esc(v.gear)} · ${esc(v.plate)}</div>${(()=>{const c=chkStat(v);return v.status!=='sold'&&(c.done||v.checks)?`<div class="m">${c.bad?'<b style="color:var(--acc)">⚠ נמצאה בעיה בבדיקות</b> · ':''}בדיקות לפני קנייה: ${c.done}/${CHECKS.length}</div>`:''})()}${v.lyPrice&&v.status!=='sold'?`<div class="m">מחירון לוי יצחק: ${esc(ils(v.lyPrice))}${v.mode==='sale'&&+v.price>v.lyPrice*1.05?' · <b style="color:var(--acc)">מעל המחירון</b>':''}</div>`:''}<div class="pr">${v.status==='sold'&&v.soldPrice?'נמכר ב-'+esc(ils(v.soldPrice)):esc(priceOf(v))}</div>${v.status==='sold'&&v.soldPrice&&v.cost?`<div class="m">רווח ${esc(ils(v.soldPrice-v.cost))} · ${esc(v.soldTo||'')} · ${esc(v.soldDate||'')}</div>`:v.boughtFrom?`<div class="m">נקנה מ${esc(v.boughtFrom)}${v.buyDate?' ב-'+esc(v.buyDate):''}${v.cost?' · עלות '+esc(ils(v.cost)):''}</div>`:''}</div><div class="a"><button data-ev="${esc(v.id)}">עריכה</button><button data-dv="${esc(v.id)}">עסקה</button><button data-av="${esc(v.id)}">מודעת AI</button></div></article>`).join(''):`<div class="empty">אין רכבים להצגה. הוסיפו רכב ראשון למלאי.</div>`;
 }
 let dTab='all';
 function renderDeals(){
@@ -512,11 +523,13 @@ function vehForm(v){
   v=v||{id:uid(),mode:'sale',status:'available',gear:'אוטומט',fuel:'בנזין',hand:1,created:today(),buyDate:today()};
   const H=t=>`<h3 class="w fh">${t}</h3>`;
   const photos=[...(v.photos||[])];
+  const checks=JSON.parse(JSON.stringify(v.checks||{}));
   const body=[H('תמונות'),`<div class="w"><div class="phs" id="phs"></div><input type="file" id="phIn" accept="image/*" multiple hidden></div>`,`<div class="w plate"><div><label for="f_plate">מספר רישוי</label><input id="f_plate" inputmode="numeric" value="${esc(v.plate)}" placeholder="לדוגמה 12-345-67"></div><button type="button" class="d" id="govBtn">שליפה ממשרד הרישוי</button></div><div class="w gov" id="govMsg">${v.govAt?'נתונים נשלפו ממאגר משרד התחבורה ב-'+esc(v.govAt):''}</div>`,
   H('פרטי הרכב'),field('f_make','יצרן',v.make),field('f_model','דגם',v.model),field('f_trim','רמת גימור',v.trim),field('f_year','שנת ייצור',v.year,'number'),field('f_km','קילומטראז׳',v.km,'number'),field('f_hand','יד',v.hand,'number'),
   field('f_color','צבע',v.color),field('f_gear','תיבת הילוכים',v.gear,'',[['אוטומט','אוטומט'],['ידני','ידני']]),field('f_fuel','דלק',v.fuel),field('f_owner','סוג בעלות',v.ownership),
   field('f_vin','מספר שלדה',v.vin),field('f_road','עלייה לכביש',v.roadDate),field('f_test','טסט אחרון',v.testDate,'date'),field('f_valid','תוקף רישיון',v.licenseValid,'date'),
   H('רכישה'),field('f_from','נקנה מ-',v.boughtFrom),field('f_fromPh','טלפון המוכר',v.boughtFromPhone,'tel'),field('f_buyDate','תאריך קנייה',v.buyDate,'date'),field('f_cost','עלות רכישה (₪)',v.cost,'number'),
+  H('בדיקות לפני קנייה'),`<div class="w" id="chkBox"></div>`,
   H('מחירון לוי יצחק'),`<div class="w row"><a class="lybtn" id="lyApp" target="_blank" rel="noopener">בדיקה באפליקציית לוי יצחק</a><a class="lybtn alt" id="lyWeb" href="https://levi-itzhak.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%9E%D7%A0%D7%95%D7%99-%D7%A9%D7%A0%D7%AA%D7%99" target="_blank" rel="noopener">מנוי מחירון באתר</a></div><div class="w sample">מספר הרישוי מועתק בלחיצה. באפליקציה של לוי יצחק לוחצים לחיצה ארוכה על שדה מספר הרכב ← הדבקה, ומעתיקים את המחיר לכאן.</div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
   H('ייעוד ותמחור'),field('f_mode','ייעוד',v.mode,'',Object.entries(MODE)),field('f_status','סטטוס',v.status,'',Object.entries(VST).map(([k,[l]])=>[k,l])),
   field('f_price','מחיר מכירה מבוקש (₪)',v.price,'number'),field('f_daily','מחיר השכרה ליום (₪)',v.daily,'number'),field('f_monthly','מחיר ליסינג לחודש (₪)',v.monthly,'number'),
@@ -528,7 +541,7 @@ function vehForm(v){
     const sp=val('f_soldPrice');
     put('vehicles',{...v,photos,plate:val('f_plate'),make:val('f_make'),model:val('f_model'),trim:val('f_trim'),year:val('f_year'),km:val('f_km'),hand:val('f_hand'),color:val('f_color'),gear:val('f_gear'),fuel:val('f_fuel'),ownership:val('f_owner'),vin:val('f_vin'),roadDate:val('f_road'),testDate:val('f_test'),licenseValid:val('f_valid'),
       boughtFrom:val('f_from'),boughtFromPhone:val('f_fromPh'),buyDate:val('f_buyDate'),cost:val('f_cost'),mode:val('f_mode'),status:sp&&val('f_soldDate')?'sold':val('f_status'),price:val('f_price'),daily:val('f_daily'),monthly:val('f_monthly'),
-      lyPrice:val('f_ly'),lyDate:val('f_ly')?(val('f_lyDate')||today()):'',soldTo:val('f_soldTo'),soldDate:val('f_soldDate'),soldPrice:sp,notes:val('f_notes')});toast('הרכב נשמר')};
+      checks,lyPrice:val('f_ly'),lyDate:val('f_ly')?(val('f_lyDate')||today()):'',soldTo:val('f_soldTo'),soldDate:val('f_soldDate'),soldPrice:sp,notes:val('f_notes')});toast('הרכב נשמר')};
   save.del=()=>{if(photos.length)sb.storage.from(BUCKET).remove(photos);del('vehicles',v.id);toast('הרכב נמחק')};
   let busy=0;
   open(isNew?'רכב חדש':vName(v),body,`<button class="p" value="save">שמירה</button>${isNew?'':'<button value="del">מחיקה</button>'}`,save);
@@ -548,6 +561,25 @@ function vehForm(v){
    const cp=()=>{const n=val('f_plate').replace(/\D/g,'');if(n)navigator.clipboard?.writeText(n).then(()=>toast('מספר הרישוי הועתק'),()=>{})};
    $('lyApp').addEventListener('click',cp);$('lyWeb').addEventListener('click',cp);}
   whoLine(v,'f_who');
+  const drawChk=()=>{$('chkBox').innerHTML=CHECKS.map(x=>{const c=checks[x.k]||{};return `<div class="chk${c.done?(c.res==='bad'?' bad':' ok'):''}" data-k="${x.k}">
+    <div class="row" style="justify-content:space-between"><label class="cl"><input type="checkbox" data-cd="${x.k}"${c.done?' checked':''}> <b>${esc(x.l)}</b></label>${x.u?`<a class="tag" href="${x.u}" target="_blank" rel="noopener" data-cp="1">לבדיקה ↗</a>`:''}</div>
+    <div class="sample">${esc(x.h)}</div>
+    ${c.done?`<div class="row" style="margin-top:6px"><select data-cr="${x.k}" aria-label="תוצאה" style="width:auto"><option value="ok"${c.res!=='bad'?' selected':''}>תקין</option><option value="bad"${c.res==='bad'?' selected':''}>נמצאה בעיה</option></select><span class="sample">${c.date?fd(c.date):''}</span></div>
+    <input data-cn="${x.k}" placeholder="הערה (למשל: תאונה 2023, נזק קל)" value="${esc(c.note||'')}" style="margin-top:6px">
+    <div class="row" style="margin-top:6px">${(c.files||[]).map((f,i)=>`<button type="button" class="tag" data-cf="${x.k}|${i}">📄 מסמך ${i+1}</button>`).join('')}${canWrite?`<label class="tag" style="cursor:pointer">+ צירוף דוח<input type="file" data-cu="${x.k}" accept="image/*,application/pdf" hidden></label>`:''}</div>`:''}
+  </div>`}).join('')};
+  drawChk();
+  $('chkBox').addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+    if(d.cd){const c=checks[d.cd]=checks[d.cd]||{};c.done=t.checked;if(t.checked&&!c.date)c.date=today();if(t.checked&&!c.res)c.res='ok';drawChk()}
+    if(d.cr){checks[d.cr].res=t.value;drawChk()}
+    if(d.cn){checks[d.cn].note=t.value.trim()}
+    if(d.cu){const f=t.files[0];if(!f)return;busy++;try{const pdf=f.type==='application/pdf';const blob=pdf?f:await shrink(f);
+      const path=`${ORG}/${v.id}/docs/${uid()}.${pdf?'pdf':'jpg'}`;const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:pdf?'application/pdf':'image/jpeg'});
+      if(error)throw error;(checks[d.cu].files=checks[d.cu].files||[]).push(path);toast('הדוח צורף')}catch(err){console.error(err);toast('צירוף הדוח נכשל')}busy--;drawChk()}});
+  $('chkBox').addEventListener('input',e=>{const d=e.target.dataset;if(d.cn)checks[d.cn].note=e.target.value.trim()});
+  $('chkBox').addEventListener('click',e=>{const b=e.target.closest('[data-cf],[data-cp]');if(!b)return;
+    if(b.dataset.cf){const[k,i]=b.dataset.cf.split('|');openFile(checks[k].files[+i])}
+    if(b.dataset.cp){const n=val('f_plate').replace(/\D/g,'');if(n)navigator.clipboard?.writeText(n).then(()=>toast('מספר הרישוי הועתק'),()=>{})}});
   const drawPh=()=>{$('phs').innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="תמונת רכב" data-ph="${esc(p)}">${i===0?'<span class="main">ראשית</span>':''}<button type="button" data-phx="${i}" aria-label="מחיקת תמונה">✕</button>${i>0?`<button type="button" data-phm="${i}" style="inset-inline-end:auto;inset-inline-start:4px" aria-label="קביעה כראשית">★</button>`:''}</div>`).join('')+(canWrite?`<label class="phadd" for="phIn">${busy?'מעלה…':'+ הוספת תמונות'}</label>`:'');hydratePhotos()};
   drawPh();
   $('phs').onclick=async e=>{const x=e.target.dataset.phx,m=e.target.dataset.phm;
