@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.4</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.5</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -482,7 +482,7 @@ function renderDash(){
 function renderInv(){
   const q=$('q').value.trim(),m=$('fMode').value,st=$('fSt').value;
   const list=S.vehicles.filter(v=>(!m||v.mode===m)&&(!st||v.status===st)&&(!q||[v.make,v.model,v.plate,v.year].join(' ').includes(q))).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
-  $('cars').innerHTML=list.length?list.map(v=>`<article class="car">${v.photos?.length?`<img class="cph" alt="${esc(vName(v))}" data-ph="${esc(v.photos[0])}">`:carSvg(v.color)}<div class="b"><div class="row"><span class="tag ${VST[v.status]?.[1]}">${esc(VST[v.status]?.[0])}</span></div><h3>${esc(v.make)} ${esc(v.model)}</h3><div class="m">${esc(v.year)} · ${(+v.km||0).toLocaleString('he-IL')} ק״מ · יד ${esc(v.hand)} · ${esc(v.gear)} · ${esc(v.plate)}</div>${+v.km&&+v.kmGov&&+v.km<+v.kmGov?`<div class="m"><b style="color:var(--acc)">⚠ ק״מ נמוך מהטסט האחרון</b></div>`:''}${(()=>{const c=chkStat(v);return v.status!=='sold'&&(c.done||v.checks)?`<div class="m">${c.bad?'<b style="color:var(--acc)">⚠ נמצאה בעיה בבדיקות</b> · ':''}בדיקות לפני קנייה: ${c.done}/${CHECKS.length}</div>`:''})()}${v.lyPrice&&v.status!=='sold'?`<div class="m">מחירון לוי יצחק: ${esc(ils(v.lyPrice))}${v.mode==='sale'&&+v.price>v.lyPrice*1.05?' · <b style="color:var(--acc)">מעל המחירון</b>':''}</div>`:''}<div class="pr">${v.status==='sold'&&v.soldPrice?'נמכר ב-'+esc(ils(v.soldPrice)):esc(priceOf(v))}</div>${v.status==='sold'&&v.soldPrice&&v.cost?`<div class="m">רווח ${esc(ils(v.soldPrice-v.cost))} · ${esc(v.soldTo||'')} · ${esc(v.soldDate||'')}</div>`:v.boughtFrom?`<div class="m">נקנה מ${esc(v.boughtFrom)}${v.buyDate?' ב-'+esc(v.buyDate):''}${v.cost?' · עלות '+esc(ils(v.cost)):''}</div>`:''}</div><div class="a"><button data-ev="${esc(v.id)}">עריכה</button><button data-dv="${esc(v.id)}">עסקה</button><button data-av="${esc(v.id)}">מודעת AI</button></div></article>`).join(''):`<div class="empty">אין רכבים להצגה. הוסיפו רכב ראשון למלאי.</div>`;
+  $('cars').innerHTML=list.length?list.map(v=>`<article class="car">${v.photos?.length?`<img class="cph" alt="${esc(vName(v))}" data-ph="${esc(v.photos[0])}">`:carSvg(v.color)}<div class="b"><div class="row"><span class="tag ${VST[v.status]?.[1]}">${esc(VST[v.status]?.[0])}</span></div><h3>${esc(v.make)} ${esc(v.model)}</h3><div class="m">${esc(v.year)} · ${(+v.km||0).toLocaleString('he-IL')} ק״מ · יד ${esc(v.hand)} · ${esc(v.gear)} · ${esc(v.plate)}</div>${+v.km&&+v.kmGov&&+v.km<+v.kmGov?`<div class="m"><b style="color:var(--acc)">⚠ ק״מ נמוך מהטסט האחרון</b></div>`:''}${(()=>{const c=chkStat(v);return v.status!=='sold'&&(c.done||v.checks)?`<div class="m">${c.bad?'<b style="color:var(--acc)">⚠ נמצאה בעיה בבדיקות</b> · ':''}בדיקות לפני קנייה: ${c.done}/${CHECKS.length}</div>`:''})()}${v.lyPrice&&v.status!=='sold'?`<div class="m">מחירון לוי יצחק: ${esc(ils(v.lyPrice))}${v.mode==='sale'&&+v.price>v.lyPrice*1.05?' · <b style="color:var(--acc)">מעל המחירון</b>':''}</div>`:''}${(()=>{const c=+v.cost,pr=v.status==='sold'?+v.soldPrice:+v.price;if(!c||!pr)return '';const pct=(pr/c-1)*100;return `<div class="m"><b style="color:${pct<0?'var(--acc)':'var(--ok)'}">רווחיות ${pct.toFixed(1)}%</b> · ${esc(ils(pr-c))}${v.status==='sold'?' (בפועל)':''}</div>`})()}<div class="pr">${v.status==='sold'&&v.soldPrice?'נמכר ב-'+esc(ils(v.soldPrice)):esc(priceOf(v))}</div>${v.status==='sold'&&v.soldPrice&&v.cost?`<div class="m">רווח ${esc(ils(v.soldPrice-v.cost))} · ${esc(v.soldTo||'')} · ${esc(v.soldDate||'')}</div>`:v.boughtFrom?`<div class="m">נקנה מ${esc(v.boughtFrom)}${v.buyDate?' ב-'+esc(v.buyDate):''}${v.cost?' · עלות '+esc(ils(v.cost)):''}</div>`:''}</div><div class="a"><button data-ev="${esc(v.id)}">עריכה</button><button data-dv="${esc(v.id)}">עסקה</button><button data-av="${esc(v.id)}">מודעת AI</button></div></article>`).join(''):`<div class="empty">אין רכבים להצגה. הוסיפו רכב ראשון למלאי.</div>`;
 }
 let dTab='all';
 function renderDeals(){
@@ -531,7 +531,7 @@ function vehForm(v){
   H('בדיקות לפני קנייה'),`<div class="w" id="chkBox"></div>`,
   H('מחירון לוי יצחק'),`<div class="w row"><a class="lybtn" id="lyApp" target="_blank" rel="noopener">בדיקה באפליקציית לוי יצחק</a><a class="lybtn alt" id="lyWeb" href="https://levi-itzhak.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%9E%D7%A0%D7%95%D7%99-%D7%A9%D7%A0%D7%AA%D7%99" target="_blank" rel="noopener">מנוי מחירון באתר</a></div><div class="w sample">מספר הרישוי מועתק בלחיצה. באפליקציה של לוי יצחק לוחצים לחיצה ארוכה על שדה מספר הרכב ← הדבקה, ומעתיקים את המחיר לכאן.</div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
   H('תמחור'),field('f_status','סטטוס',v.status,'',Object.entries(VST).map(([k,[l]])=>[k,l])),
-  field('f_price','מחיר מכירה מבוקש (₪)',v.price,'number'),
+  field('f_margin','אחוז רווח רצוי (%)',v.margin,'number'),field('f_price','מחיר מכירה מבוקש (₪)',v.price,'number'),`<div class="w ly" id="mgOut"></div>`,
   H('מכירה'),field('f_soldTo','נמכר ל-',v.soldTo),field('f_soldDate','תאריך מכירה',v.soldDate,'date'),field('f_soldPrice','סכום מכירה (₪)',v.soldPrice,'number'),`<div class="sample" id="f_profit"></div>`,
   field('f_notes','הערות',v.notes,'area',null,true),`<div class="w sample" id="f_who"></div>`].join('');
   const isNew=!S.vehicles.some(x=>x.id===v.id);
@@ -539,13 +539,19 @@ function vehForm(v){
     if(busy){toast('המתינו לסיום העלאת התמונות');return false}
     const sp=val('f_soldPrice');
     put('vehicles',{...v,photos,plate:val('f_plate'),make:val('f_make'),model:val('f_model'),trim:val('f_trim'),year:val('f_year'),km:val('f_km'),kmDate:val('f_km')?(val('f_kmDate')||today()):'',kmGov:val('f_kmGov'),hand:val('f_hand'),color:val('f_color'),gear:val('f_gear'),fuel:val('f_fuel'),ownership:val('f_owner'),vin:val('f_vin'),roadDate:val('f_road'),testDate:val('f_test'),licenseValid:val('f_valid'),
-      boughtFrom:val('f_from'),boughtFromPhone:val('f_fromPh'),buyDate:val('f_buyDate'),cost:val('f_cost'),mode:'sale',status:sp&&val('f_soldDate')?'sold':val('f_status'),price:val('f_price'),
+      boughtFrom:val('f_from'),boughtFromPhone:val('f_fromPh'),buyDate:val('f_buyDate'),cost:val('f_cost'),mode:'sale',status:sp&&val('f_soldDate')?'sold':val('f_status'),price:val('f_price'),margin:val('f_margin'),
       checks,lyPrice:val('f_ly'),lyDate:val('f_ly')?(val('f_lyDate')||today()):'',soldTo:val('f_soldTo'),soldDate:val('f_soldDate'),soldPrice:sp,notes:val('f_notes')});toast('הרכב נשמר')};
   save.del=()=>{if(photos.length)sb.storage.from(BUCKET).remove(photos);del('vehicles',v.id);toast('הרכב נמחק')};
   let busy=0;
   open(isNew?'רכב חדש':vName(v),body,`<button class="p" value="save">שמירה</button>${isNew?'':'<button value="del">מחיקה</button>'}`,save);
   const prof=()=>{const c=+val('f_cost'),s=+val('f_soldPrice');$('f_profit').textContent=c&&s?`רווח גולמי: ${ils(s-c)}`:''};
   for(const id of['f_cost','f_soldPrice'])$(id).addEventListener('input',prof);prof();
+  const mgOut=()=>{const c=+val('f_cost'),pr=+val('f_price'),o=$('mgOut');if(!c||!pr){o.textContent=c?'הזינו אחוז רווח רצוי, והמחיר יחושב לבד.':'כדי לחשב, הזינו קודם את עלות הרכישה.';o.className='w ly';return}
+    const pct=(pr/c-1)*100;o.textContent=`רווח במחיר הזה: ${ils(pr-c)} · ${pct.toFixed(1)}% על העלות`;o.className='w ly'+(pr<c?' warn':'')};
+  $('f_margin').addEventListener('input',()=>{const c=+val('f_cost'),m=parseFloat(val('f_margin'));if(c&&!isNaN(m)){$('f_price').value=Math.round(c*(1+m/100)/100)*100;$('f_price').dispatchEvent(new Event('input'))}mgOut()});
+  $('f_price').addEventListener('input',()=>{const c=+val('f_cost'),pr=+val('f_price');if(c&&pr&&document.activeElement===$('f_price'))$('f_margin').value=((pr/c-1)*100).toFixed(1).replace(/\.0$/,'');mgOut()});
+  $('f_cost').addEventListener('input',()=>{const m=parseFloat(val('f_margin')),c=+val('f_cost');if(c&&!isNaN(m)&&val('f_margin')!=='')$('f_price').value=Math.round(c*(1+m/100)/100)*100;mgOut()});
+  mgOut();
   const lyCalc=()=>{const ly=+val('f_ly'),c=+val('f_cost'),pr=+val('f_price');const o=$('lyOut');if(!ly){o.textContent='';return}
     const parts=[];if(c)parts.push(`עלות ${c<=ly?'נמוכה':'גבוהה'} מהמחירון ב-${ils(Math.abs(ly-c))} (${Math.round((c/ly-1)*100)}%)`);
     if(pr){const d=Math.round((pr/ly-1)*100);parts.push(`מחיר מבוקש ${d>=0?'מעל':'מתחת'} המחירון ב-${Math.abs(d)}%`)}
