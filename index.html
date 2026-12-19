@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.8</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 2.9</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -341,6 +341,22 @@ function dealBadge(v){const d=vDeal(v);if(!d)return '';const c=C(d.customerId)?.
   const t={lead:['🔴 ליד – נבדקת מכירה','lead'],nego:['🟠 במשא ומתן','nego'],signed:['✍️ נחתם הסכם','signed'],closed:['✅ נמכר','closed']}[d.status];if(!t)return '';
   return `<div class="dbadge ${t[1]}">${t[0]}${c?' · '+esc(c):''}${d.price?' · '+esc(ils(d.price)):''}</div>`}
 
+// ---------- ownership transfer helper ----------
+function xferPanel(v){
+  const d=vDeal(v);const c=d?C(d.customerId)||{}:{};
+  const items=[['מספר רישוי',(v.plate||'').replace(/\D/g,'')],['רכב',vName(v)],['שם הקונה',c.name||''],['ת.ז. / ח.פ. של הקונה',c.idn||''],['טלפון הקונה',c.phone||''],['מחיר העסקה',d?.price||v.soldPrice||v.price||''],['תאריך העסקה',d?.date||today()],['קילומטראז׳',v.km||'']];
+  const body=`<div class="w"><div class="ly" style="font-size:15px;color:var(--ink)">העברת בעלות מתבצעת באזור האישי הממשלתי, אחרי הזדהות במערכת ההזדהות הלאומית. אתר הממשלה לא מאפשר למערכות חיצוניות למלא בו שדות, ולכן לכל פרט יש כפתור העתקה. מעתיקים ומדביקים.</div></div>
+   ${!d?'<div class="w dbadge nego">אין עסקה פתוחה לרכב הזה. כדאי לפתוח עסקה עם הלקוח, כדי שפרטי הקונה יופיעו כאן.</div>':''}
+   ${d&&!c.idn?'<div class="w dbadge nego">חסר מספר ת.ז. של הקונה בכרטיס הלקוח. בלעדיו אי אפשר להעביר בעלות.</div>':''}
+   <div class="w" style="display:grid;gap:6px">${items.map(([l,x],i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--ln);padding:6px 0"><div><div class="sample">${esc(l)}</div><b>${esc(x||'—')}</b></div>${x?`<button type="button" data-xc="${i}">העתקה</button>`:''}</div>`).join('')}</div>
+   <div class="w"><h3 class="fh">השלבים באתר הממשלה</h3><ol style="margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px">
+   <li>לוחצים "להעברת בעלות ב-gov.il", ובעמוד שנפתח לוחצים על כפתור השירות המקוון ומזדהים באזור האישי.</li><li>בוחרים את הרכב מרשימת כלי הרכב שבבעלות העסק.</li><li>בוחרים "העברת בעלות" ומדביקים את מספר הזהות של הקונה.</li><li>הקונה נכנס לאזור האישי שלו ומאשר את קבלת הרכב.</li><li>חוזרים לאזור האישי ומשלמים את האגרה.</li></ol></div>
+   <div class="w row"><label class="cl" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xDone" style="width:22px;min-height:22px"${v.xferDone?' checked':''}> הבעלות הועברה${v.xferDate?' ('+fd(v.xferDate)+')':''}</label></div>`;
+  open('העברת בעלות – '+vName(v),body,`<a class="lybtn" href="https://www.gov.il/he/service/ownership-vehicles-transfer" target="_blank" rel="noopener">להעברת בעלות ב-gov.il ↗</a><button value="x">סגירה</button>`,null);
+  $('dBody').onclick=e=>{const b=e.target.closest('[data-xc]');if(!b)return;const x=String(items[+b.dataset.xc][1]);navigator.clipboard?.writeText(x).then(()=>{toast('הועתק: '+x);b.textContent='✓ הועתק'},()=>toast('ההעתקה נחסמה'))};
+  $('xDone').onchange=e=>{put('vehicles',{...v,xferDone:e.target.checked,xferDate:e.target.checked?today():''});toast(e.target.checked?'סומן: הבעלות הועברה':'הסימון בוטל')};
+}
+
 // ---------- helpers ----------
 const V=id=>S.vehicles.find(v=>v.id===id);
 const C=id=>S.customers.find(c=>c.id===id);
@@ -554,7 +570,8 @@ function vehForm(v){
       checks,lyPrice:val('f_ly'),lyDate:val('f_ly')?(val('f_lyDate')||today()):'',soldTo:val('f_soldTo'),soldDate:val('f_soldDate'),soldPrice:sp,notes:val('f_notes')});toast('הרכב נשמר')};
   save.del=()=>{if(photos.length)sb.storage.from(BUCKET).remove(photos);del('vehicles',v.id);toast('הרכב נמחק')};
   let busy=0;
-  open(isNew?'רכב חדש':vName(v),body,`<button class="p" value="save">שמירה</button>${isNew?'':'<button value="del">מחיקה</button>'}`,save);
+  open(isNew?'רכב חדש':vName(v),body,`<button class="p" value="save">שמירה</button>${isNew?'':'<button value="del">מחיקה</button><button type="button" class="d" id="xferBtn">העברת בעלות</button>'}`,save);
+  if($('xferBtn'))$('xferBtn').onclick=()=>{dlg.close();xferPanel(V(v.id)||v)};
   const prof=()=>{const c=+val('f_cost'),s=+val('f_soldPrice');$('f_profit').textContent=c&&s?`רווח גולמי: ${ils(s-c)}`:''};
   for(const id of['f_cost','f_soldPrice'])$(id).addEventListener('input',prof);prof();
   const mgOut=()=>{const c=+val('f_cost'),pr=+val('f_price'),o=$('mgOut');if(!c||!pr){o.textContent=c?'הזינו אחוז רווח רצוי, והמחיר יחושב לבד.':'כדי לחשב, הזינו קודם את עלות הרכישה.';o.className='w ly';return}
