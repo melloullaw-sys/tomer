@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.3</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.4</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -189,6 +189,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .doc{grid-column:1/-1;background:light-dark(#fff,#1a1411);border:1px solid var(--ln);border-radius:12px;padding:16px;font-size:15px;white-space:pre-wrap}
 canvas{width:100%;height:160px;border:2px dashed var(--ln);border-radius:12px;touch-action:none;background:light-dark(#fff,#1a1411)}
 .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button{position:absolute;top:4px;inset-inline-end:4px;min-height:30px;padding:0 9px;background:rgba(0,0,0,.65);color:#fff;font-size:13px}.ph .main{position:absolute;bottom:4px;inset-inline-start:4px;background:var(--acc);color:#fff;font-size:12px;padding:1px 8px;border-radius:99px}.phadd{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed var(--ln);border-radius:10px;cursor:pointer;color:var(--mut);font-size:14px;text-align:center}.car .cph{aspect-ratio:320/130;width:100%;object-fit:cover;display:block;background:var(--card)}.invlink{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg)}.invlink code{font-size:13px;direction:ltr;text-align:left}
+.lybtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc2);color:var(--bg);font-weight:600;text-decoration:none}.lybtn.alt{background:var(--card);color:var(--ink)}
 .ly{font-size:14px;color:var(--mut)}.ly.warn{color:var(--acc);font-weight:600}
 .plate{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.plate>div{flex:1 1 180px}.plate input{font-size:22px;font-weight:700;letter-spacing:1px;background:#ffd400;color:#111;border:2px solid #111;text-align:center}.gov{font-size:14px;color:var(--mut)}.gov a{color:var(--acc)}.fh{font-size:16px;margin-top:6px;padding-top:10px;border-top:1px solid var(--ln)}
 .ai-out{grid-column:1/-1;white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px;font-size:15px}
@@ -377,7 +378,7 @@ function vehForm(v){
   field('f_color','צבע',v.color),field('f_gear','תיבת הילוכים',v.gear,'',[['אוטומט','אוטומט'],['ידני','ידני']]),field('f_fuel','דלק',v.fuel),field('f_owner','סוג בעלות',v.ownership),
   field('f_vin','מספר שלדה',v.vin),field('f_road','עלייה לכביש',v.roadDate),field('f_test','טסט אחרון',v.testDate,'date'),field('f_valid','תוקף רישיון',v.licenseValid,'date'),
   H('רכישה'),field('f_from','נקנה מ-',v.boughtFrom),field('f_fromPh','טלפון המוכר',v.boughtFromPhone,'tel'),field('f_buyDate','תאריך קנייה',v.buyDate,'date'),field('f_cost','עלות רכישה (₪)',v.cost,'number'),
-  H('מחירון לוי יצחק'),`<div class="w row"><button type="button" class="d" id="lyBtn">בדיקה בלוי יצחק</button><span class="sample">מספר הרישוי מועתק ונפתח אתר המחירון. מדביקים, בודקים ומעתיקים את המחיר לכאן.</span></div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
+  H('מחירון לוי יצחק'),`<div class="w row"><a class="lybtn" id="lyApp" target="_blank" rel="noopener">בדיקה באפליקציית לוי יצחק</a><a class="lybtn alt" id="lyWeb" href="https://levi-itzhak.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%9E%D7%A0%D7%95%D7%99-%D7%A9%D7%A0%D7%AA%D7%99" target="_blank" rel="noopener">מנוי מחירון באתר</a></div><div class="w sample">הבדיקה לפי מספר רישוי נמצאת באפליקציה החינמית של לוי יצחק. מספר הרישוי מועתק בלחיצה. מדביקים באפליקציה ומעתיקים את המחיר לכאן.</div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
   H('ייעוד ותמחור'),field('f_mode','ייעוד',v.mode,'',Object.entries(MODE)),field('f_status','סטטוס',v.status,'',Object.entries(VST).map(([k,[l]])=>[k,l])),
   field('f_price','מחיר מכירה מבוקש (₪)',v.price,'number'),field('f_daily','מחיר השכרה ליום (₪)',v.daily,'number'),field('f_monthly','מחיר ליסינג לחודש (₪)',v.monthly,'number'),
   H('מכירה'),field('f_soldTo','נמכר ל-',v.soldTo),field('f_soldDate','תאריך מכירה',v.soldDate,'date'),field('f_soldPrice','סכום מכירה (₪)',v.soldPrice,'number'),`<div class="sample" id="f_profit"></div>`,
@@ -401,7 +402,10 @@ function vehForm(v){
     o.textContent=parts.join(' · ');o.className='w ly'+(pr&&pr>ly*1.05?' warn':'')};
   for(const id of['f_ly','f_cost','f_price'])$(id).addEventListener('input',lyCalc);lyCalc();
   $('f_ly').addEventListener('change',()=>{if(val('f_ly')&&!val('f_lyDate'))$('f_lyDate').value=today()});
-  $('lyBtn').onclick=()=>{const n=val('f_plate').replace(/\D/g,'');if(n)navigator.clipboard?.writeText(n).then(()=>toast('מספר הרישוי הועתק'),()=>{});window.open('https://levi-itzhak.co.il/','_blank','noopener')};
+  {const ua=navigator.userAgent,ios=/iphone|ipad|ipod|macintosh/i.test(ua)&&!/android/i.test(ua);
+   $('lyApp').href=/android/i.test(ua)?'https://play.google.com/store/apps/details?id=com.levinew.app':'https://apps.apple.com/il/app/id1478184705';
+   const cp=()=>{const n=val('f_plate').replace(/\D/g,'');if(n)navigator.clipboard?.writeText(n).then(()=>toast('מספר הרישוי הועתק'),()=>{})};
+   $('lyApp').addEventListener('click',cp);$('lyWeb').addEventListener('click',cp);}
   whoLine(v,'f_who');
   const drawPh=()=>{$('phs').innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="תמונת רכב" data-ph="${esc(p)}">${i===0?'<span class="main">ראשית</span>':''}<button type="button" data-phx="${i}" aria-label="מחיקת תמונה">✕</button>${i>0?`<button type="button" data-phm="${i}" style="inset-inline-end:auto;inset-inline-start:4px" aria-label="קביעה כראשית">★</button>`:''}</div>`).join('')+(canWrite?`<label class="phadd" for="phIn">${busy?'מעלה…':'+ הוספת תמונות'}</label>`:'');hydratePhotos()};
   drawPh();
