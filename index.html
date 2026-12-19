@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.0</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.1</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -351,10 +351,11 @@ function xferPanel(v){
    ${d&&!c.idn?'<div class="w dbadge nego">חסר מספר ת.ז. של הקונה בכרטיס הלקוח. בלעדיו אי אפשר להעביר בעלות.</div>':''}
    <div class="w" style="display:grid;gap:6px">${items.map(([l,x],i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--ln);padding:6px 0"><div><div class="sample">${esc(l)}</div><b>${esc(x||'—')}</b></div>${x?`<button type="button" data-xc="${i}">העתקה</button>`:''}</div>`).join('')}</div>
    <div class="w"><h3 class="fh">השלבים באתר הממשלה</h3><ol style="margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px">
-   <li>לוחצים "להעברת בעלות ב-gov.il", ובעמוד שנפתח לוחצים על כפתור השירות המקוון ומזדהים באזור האישי.</li><li>בוחרים את הרכב מרשימת כלי הרכב שבבעלות העסק.</li><li>בוחרים "העברת בעלות" ומדביקים את מספר הזהות של הקונה.</li><li>הקונה נכנס לאזור האישי שלו ומאשר את קבלת הרכב.</li><li>חוזרים לאזור האישי ומשלמים את האגרה.</li></ol></div>
+   <li>לוחצים "להעברת בעלות ב-gov.il". באייפון, כשהמערכת מותקנת כאפליקציה, האתר נפתח בחלון בתוך האפליקציה. כדי לעבור לספארי לוחצים בחלון על סמל המצפן/ספארי, או מעתיקים את הקישור ומדביקים בספארי. בעמוד לוחצים על כפתור השירות המקוון ומזדהים באזור האישי.</li><li>בוחרים את הרכב מרשימת כלי הרכב שבבעלות העסק.</li><li>בוחרים "העברת בעלות" ומדביקים את מספר הזהות של הקונה.</li><li>הקונה נכנס לאזור האישי שלו ומאשר את קבלת הרכב.</li><li>חוזרים לאזור האישי ומשלמים את האגרה.</li></ol></div>
    <div class="w row"><label class="cl" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="xDone" style="width:22px;min-height:22px"${v.xferDone?' checked':''}> הבעלות הועברה${v.xferDate?' ('+fd(v.xferDate)+')':''}</label></div>`;
-  open('העברת בעלות – '+vName(v),body,`<a class="lybtn" href="https://www.gov.il/he/service/ownership-vehicles-transfer" target="_blank" rel="noopener">להעברת בעלות ב-gov.il ↗</a><button value="x">סגירה</button>`,null);
+  open('העברת בעלות – '+vName(v),body,`<a class="lybtn" href="https://www.gov.il/he/service/ownership-vehicles-transfer" target="_blank" rel="noopener">להעברת בעלות ב-gov.il ↗</a><button type="button" id="xLink">העתקת הקישור לספארי</button><button value="x">סגירה</button>`,null);
   $('dBody').onclick=e=>{const b=e.target.closest('[data-xc]');if(!b)return;const x=String(items[+b.dataset.xc][1]);navigator.clipboard?.writeText(x).then(()=>{toast('הועתק: '+x);b.textContent='✓ הועתק'},()=>toast('ההעתקה נחסמה'))};
+  $('xLink').onclick=()=>navigator.clipboard?.writeText('https://www.gov.il/he/service/ownership-vehicles-transfer').then(()=>toast('הקישור הועתק. פתחו את ספארי והדביקו בשורת הכתובת'),()=>toast('ההעתקה נחסמה'));
   $('xDone').onchange=e=>{put('vehicles',{...v,xferDone:e.target.checked,xferDate:e.target.checked?today():''});toast(e.target.checked?'סומן: הבעלות הועברה':'הסימון בוטל')};
 }
 
@@ -362,7 +363,7 @@ function xferPanel(v){
 const DOCT=['חשבונית','קבלה','הסכם מכר','אישור העברה בנקאית','אישור העברת בעלות','צילום ת.ז. / רישיון','ייפוי כוח','אחר'];
 function docBox(el,docs,owner,extra){
   const draw=()=>{$(el).innerHTML=`${docs.length?docs.map((x,i)=>`<div class="doc1"><div class="row" style="justify-content:space-between;gap:6px"><button type="button" class="tag" data-do="${i}">📄 ${esc(x.type)}${x.no?' #'+esc(x.no):''}</button><span class="sample">${fd(x.date)}${x.amount?' · '+esc(ils(x.amount)):''}</span>${canWrite?`<button type="button" class="tag" data-dx="${i}" aria-label="מחיקת מסמך">✕</button>`:''}</div>${x.name?`<div class="sample">${esc(x.name)}</div>`:''}</div>`).join(''):'<div class="sample">אין מסמכים עדיין</div>'}
-   ${canWrite?`<div class="docadd"><select data-dt aria-label="סוג מסמך" style="width:auto">${DOCT.map(t=>`<option>${t}</option>`).join('')}</select><input data-dn placeholder="מס׳ מסמך (לא חובה)" style="flex:1 1 120px;width:auto"><input data-da type="number" inputmode="decimal" placeholder="סכום ₪ (לא חובה)" style="flex:1 1 110px;width:auto"><label class="lybtn" style="cursor:pointer">+ העלאת מסמך<input type="file" data-du accept="image/*,application/pdf" hidden></label></div>`:''}
+   ${canWrite?`<div class="docadd"><select data-dt aria-label="סוג מסמך" style="width:auto">${DOCT.map(t=>`<option>${t}</option>`).join('')}</select><input data-dn placeholder="מס׳ מסמך (לא חובה)" style="flex:1 1 120px;width:auto"><input data-da type="number" step="any" inputmode="decimal" placeholder="סכום ₪ (לא חובה)" style="flex:1 1 110px;width:auto"><label class="lybtn" style="cursor:pointer">+ העלאת מסמך<input type="file" data-du accept="image/*,application/pdf" hidden></label></div>`:''}
    ${extra||''}`};
   draw();
   $(el).onclick=e=>{const o=e.target.closest('[data-do]'),x=e.target.closest('[data-dx]');
@@ -549,7 +550,7 @@ function field(id,label,val,type='text',opts,wide){
   let inp;
   if(opts)inp=`<select id="${id}">${opts.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(val)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   else if(type==='area')inp=`<textarea id="${id}" rows="3">${v}</textarea>`;
-  else inp=`<input id="${id}" type="${type}" value="${v}"${type==='number'?' inputmode="decimal"':''}>`;
+  else inp=`<input id="${id}" type="${type}" value="${v}"${type==='number'?' inputmode="decimal" step="any"':''}>`;
   return `<div${wide?' class="w"':''}><label for="${id}">${esc(label)}</label>${inp}</div>`;
 }
 let onSave=null;
