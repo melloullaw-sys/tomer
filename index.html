@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.6</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>Tomer</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 1.7</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -318,7 +318,7 @@ function renderHist(){
   const sold=S.vehicles.filter(v=>v.status==='sold'&&v.soldDate);
   const won=S.deals.filter(d=>['signed','active','closed'].includes(d.status));
   const months=new Set([...sold.map(v=>ym(v.soldDate)),...won.map(d=>ym(d.date)),...S.vehicles.map(v=>ym(v.buyDate))].filter(k=>k&&k<cur));
-  const keys=[...months].sort().reverse();
+  const keys=[...months].sort().reverse().filter(k=>sold.some(v=>ym(v.soldDate)===k)||won.some(d=>ym(d.date)===k&&dealSum(d)>0));
   $('hMonths').innerHTML=keys.length?keys.map((k,i)=>{
     const sv=sold.filter(v=>ym(v.soldDate)===k).sort((a,b)=>(a.soldDate||'').localeCompare(b.soldDate||''));
     const rev=won.filter(d=>ym(d.date)===k).reduce((a,d)=>a+dealSum(d),0);
@@ -329,7 +329,7 @@ function renderHist(){
     return `<details class="mon"${i===0?' open':''}><summary><span>${esc(monName(k))}</span><span class="sample" style="font-size:15px;font-weight:500">${sv.length} נמכרו · רווח ${esc(ils(profit))}</span></summary>
       <div class="hsum"><div><b>${esc(ils(rev||salesRev))}</b>הכנסות מעסקאות</div><div><b>${pf(profit)}</b>רווח ממכירות</div><div><b>${sv.length}</b>רכבים שנמכרו</div><div><b>${sv.length?esc(ils(profit/sv.length)):'—'}</b>רווח ממוצע לרכב</div><div><b>${bought.length}</b>רכבים שנקנו · ${esc(ils(bought.reduce((a,v)=>a+(+v.cost||0),0)))}</div></div>
       ${byType.some(x=>x[1])?`<div class="sample" style="margin-bottom:8px">לפי סוג עסקה: ${byType.map(([l,n])=>`${esc(l)} ${esc(ils(n))}`).join(' · ')}</div>`:''}
-      ${sv.length?carRows(sv):'<div class="sample">לא נמכרו רכבים בחודש הזה</div>'}</details>`}).join(''):'<div class="empty">עדיין אין חודשים קודמים. בסוף החודש הנוכחי הסיכום שלו יופיע כאן.</div>';
+      ${sv.length?carRows(sv):'<div class="sample">לא נמכרו רכבים בחודש הזה</div>'}</details>`}).join(''):'<div class="empty">עדיין אין חודשים קודמים עם מכירות או הכנסות. חודש מופיע כאן רק אם נמכר בו רכב או נרשמה בו הכנסה.</div>';
   const q=$('hq').value.trim();
   if(!q){$('hRes').innerHTML='';return}
   const hits=S.vehicles.filter(v=>[v.make,v.model,v.trim,v.plate,v.year,v.boughtFrom,v.soldTo].join(' ').includes(q)).sort((a,b)=>(b.soldDate||b.buyDate||'').localeCompare(a.soldDate||a.buyDate||''));
