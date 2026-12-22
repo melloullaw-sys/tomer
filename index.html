@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.7</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.8</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -664,6 +664,15 @@ function vehForm(v){
   const drawOwn=()=>{const o=$('ownOut');if(!o)return;const h=v.ownHist||[];if(!h.length){o.textContent='';return}
     o.innerHTML='היסטוריית בעלויות: '+h.map(x=>{const dl=x.t==='סוחר';const dt=x.d.length===6?x.d.slice(4)+'/'+x.d.slice(0,4):x.d;return `<span class="tag" style="margin:2px;${dl?'opacity:.6':''}">${esc(dt)} · ${esc(x.t)}${dl?' (לא נספר)':''}</span>`}).join('')};
   drawOwn();
+  // saved names: everyone we bought from or sold to, plus customers
+  {const uniq=a=>[...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'he'));
+   const sellers=uniq(S.vehicles.map(x=>x.boughtFrom)),buyers=uniq([...S.vehicles.map(x=>x.soldTo),...S.deals.map(d=>d.customerName),...S.customers.map(c=>c.name)]);
+   const dl=(id,l)=>`<datalist id="${id}">${l.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+   $('dBody').insertAdjacentHTML('beforeend',dl('dlFrom',uniq([...sellers,...buyers]))+dl('dlTo',uniq([...buyers,...sellers])));
+   $('f_from').setAttribute('list','dlFrom');$('f_soldTo').setAttribute('list','dlTo');
+   for(const id of['f_from','f_soldTo']){$(id).setAttribute('autocomplete','off');$(id).placeholder='בחרו מהרשימה או הקלידו שם חדש'}
+   $('f_from').addEventListener('change',()=>{const n=val('f_from');if(!n||val('f_fromPh'))return;
+     const ph=S.vehicles.find(x=>x.boughtFrom===n&&x.boughtFromPhone)?.boughtFromPhone||S.customers.find(c=>c.name===n)?.phone;if(ph)$('f_fromPh').value=ph});}
   const kmChk=()=>{const c=+val('f_km'),g=+val('f_kmGov'),o=$('kmOut');if(!o)return;if(c&&g&&c<g){o.textContent=`⚠ הקילומטראז׳ העדכני נמוך מזה שנרשם בטסט (${g.toLocaleString('he-IL')}). כדאי לבדוק חשד להחזרת מונה.`;o.className='w ly warn'}else if(c&&g){o.textContent=`נסעו ${(c-g).toLocaleString('he-IL')} ק״מ מאז הטסט האחרון.`;o.className='w ly'}else{o.textContent='';o.className='w ly'}};
   for(const id of['f_km','f_kmGov'])$(id).addEventListener('input',kmChk);kmChk();
   const discChk=()=>{const l=+val('f_lyBuy'),c=+val('f_cost'),d=val('f_disc'),o=$('discOut');
