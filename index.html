@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.6</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.7</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -908,8 +908,8 @@ const impDate=x=>{if(!x)return'';if(x instanceof Date&&!isNaN(x))return`${x.getF
 const impDisc=x=>{if(x===''||x==null)return'';let n=impNum(x);if(n==='')return'';if(typeof x==='number'&&Math.abs(n)<1)n=n*100;return Math.round(n*100)/100};
 async function importCars(){
   if(!canWrite&&!DEMO){toast('אין לך הרשאת עריכה');return}
-  open('ייבוא רכבים מקובץ',`<div class="w sample">בוחרים קובץ אקסל (xlsx / xls) או CSV. המערכת מזהה את העמודות לפי הכותרות: מספר רכב, ק״מ, מחירון, מחיר קנייה או ״לתשלום״, הסכם (תאריך קנייה) ואחוז (הנחה ברכישה). יצרן, דגם, צבע, שנה ושאר הפרטים נשלפים ממשרד הרישוי. הרכבים נכנסים בלי תמונה.</div>
-    <div class="w"><input type="file" id="impIn" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div><div class="w" id="impOut"></div>`,
+  open('ייבוא רכבים מקובץ',`<div class="w sample">בוחרים קובץ אקסל (xlsx / xls), CSV, קובץ PDF או צילום של הרשימה. מאקסל המערכת מזהה את העמודות לפי הכותרות: מספר רכב, ק״מ, מחירון, מחיר קנייה או ״לתשלום״, הסכם (תאריך קנייה) ואחוז (הנחה ברכישה). יצרן, דגם, צבע, שנה ושאר הפרטים נשלפים ממשרד הרישוי. הרכבים נכנסים בלי תמונה. PDF וצילום נקראים בעזרת עוזר ה-AI, ולכן כדאי לעבור על הטבלה לפני הייבוא.</div>
+    <div class="w"><input type="file" id="impIn" accept=".xlsx,.xls,.csv,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div><div class="w" id="impOut"></div>`,
     `<button class="p" value="save" id="impGo" disabled>ייבוא</button><button value="cancel" formnovalidate>סגירה</button>`,()=>{runImp();return false});
   let rows=[],head=[],map={},running=false;
   const draw=()=>{const o=$('impOut');if(!rows.length){o.innerHTML='';return}
@@ -922,6 +922,23 @@ async function importCars(){
      <div class="scroll"><table class="stack"><thead><tr><th>מספר רכב</th><th>ק״מ</th><th>מחירון</th><th>מחיר קנייה</th><th>תאריך קנייה</th><th>אחוז הנחה</th><th></th></tr></thead><tbody>${recs.map((x,i)=>`<tr${x.dup?' style="opacity:.5"':''}><td><b>${esc(x.plate)}</b></td><td>${x.km!==''?(+x.km).toLocaleString('he-IL'):''}</td><td>${x.ly?esc(ils(x.ly)):''}</td><td>${x.cost?esc(ils(x.cost)):''}</td><td>${fd(x.date)}</td><td>${x.disc!==''?x.disc+'%':''}</td><td id="imS${i}">${x.dup?'כבר במלאי':''}</td></tr>`).join('')}</tbody></table></div>`};
   $('impOut').onchange=e=>{const k=e.target.dataset.im;if(k){map[k]=e.target.value===''?'':+e.target.value;draw()}};
   $('impIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('impOut').textContent='קורא את הקובץ…';
+    const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),isImg=/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+    if(isPdf||isImg){
+      if(DEMO){$('impOut').textContent='קריאת PDF וצילום לא פועלת במצב דוגמה.';return}
+      if(!AI_ON){$('impOut').textContent='קריאת PDF וצילום דורשת את עוזר ה-AI, והוא לא מופעל במערכת.';return}
+      if(isPdf&&f.size>9e6){$('impOut').textContent='קובץ ה-PDF גדול מדי (עד 9MB). נסו לפצל אותו או לצלם את הדפים.';return}
+      $('impOut').innerHTML='<div class="ly">קורא את '+(isPdf?'ה-PDF':'הצילום')+' בעזרת AI… זה לוקח בערך חצי דקה.</div>';
+      try{const blob=isPdf?f:await shrink(f,2400);
+        const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+        const {data:res,error}=await sb.functions.invoke('ai',{body:{extract:{type:isPdf?'application/pdf':'image/jpeg',data}}});
+        if(error||res?.error)throw new Error(res?.error||error?.message);
+        const t=String(res.text||''),js=t.slice(t.indexOf('['),t.lastIndexOf(']')+1);const arr=JSON.parse(js);
+        head=['מספר רכב','ק״מ','מחירון','מחיר קנייה','הסכם','אחוז'];map={plate:0,km:1,ly:2,cost:3,date:4,disc:5};
+        rows=arr.map(o=>[o.plate??'',o.km??'',o.ly??'',o.cost??'',o.date??'',o.disc==null?'':String(o.disc)+'%']);
+        draw();if(!$('impOut')._recs?.length)$('impOut').innerHTML='<div class="ly">לא זוהו רכבים בקובץ. נסו צילום ישר וברור יותר, או קובץ אקסל.</div>';
+        else $('impOut').insertAdjacentHTML('afterbegin','<div class="ly" style="margin-bottom:6px">הנתונים נקראו בעזרת AI. בדקו שמספרי הרכב והסכומים נכונים לפני הייבוא.</div>');
+      }catch(err){console.error(err);$('impOut').textContent='לא הצלחתי לקרוא את הקובץ. נסו שוב, צלמו את הרשימה בצורה ישרה וברורה, או השתמשו בקובץ אקסל.'}
+      return}
     try{const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true,codepage:65001});
       const aoa=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
       let hi=-1;for(let i=0;i<Math.min(20,aoa.length);i++)if(aoa[i].some(c=>impGuess(c)==='plate')){hi=i;break}
