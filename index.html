@@ -53,7 +53,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sample{font-size:13px;color:var(--mut)}
 </style>
-<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.5</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
+<header><div class="hw"><div class="logo"><i></i>תומר ניהול ציי רכב</div><span id="meChip" class="sample" style="color:#bbb"></span><span class="sample" style="color:#777;font-size:12px">גרסה 3.6</span><button type="button" id="logout" style="background:#2a2a2a;color:#fff;min-height:36px;font-size:14px">יציאה</button>
 <nav id="nav">
 <a href="#dash">לוח בקרה</a><a href="#inv">מלאי רכבים</a><a href="#deals">עסקאות</a><a href="#cust">לקוחות</a><a href="#hist">חודשים קודמים</a><a href="#rep">דוחות</a><a href="#ai">עוזר AI</a><a href="#team">צוות</a>
 </nav></div></header>
@@ -130,7 +130,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px 80px}
 .empty{padding:40px 16px;text-align:center;color:var(--mut);border:2px dashed var(--ln);border-radius:16px}
 </style>
 <section class="sec" id="s-inv">
-<div class="top"><div><h1>מלאי רכבים</h1><p>כל הרכבים במגרש</p></div><button class="p" data-new="veh">+ הוספת רכב</button></div>
+<div class="top"><div><h1>מלאי רכבים</h1><p>כל הרכבים במגרש</p></div><div class="row"><button class="p" data-new="veh">+ הוספת רכב</button><button data-new="imp">ייבוא מקובץ</button></div></div>
 <div class="flt"><input id="q" placeholder="חיפוש יצרן, דגם, מספר רישוי…" aria-label="חיפוש">
 <select id="fMode" aria-label="סוג" hidden><option value=""></option></select>
 <select id="fSt" aria-label="סטטוס"><option value="">במלאי (זמין + שמור)</option><option value="available">זמין</option><option value="reserved">שמור</option><option value="sold">נמכרו</option></select></div>
@@ -196,7 +196,7 @@ details.mon summary::after{content:"▾";color:var(--mut)}details.mon[open] summ
 <section class="sec" id="s-rep">
 <div class="top"><div><h1>דוחות</h1><p>בוחרים סוג דוח ותקופה. אפשר להוריד לאקסל או להדפיס ולשמור כ-PDF.</p></div></div>
 <div class="rctl">
-<div><label for="rType">סוג דוח</label><select id="rType"><option value="sales">דוח מכירות</option><option value="stock">דוח מלאי</option><option value="income">דוח הכנסות</option><option value="cust">עסקאות לפי לקוח</option><option value="buy">דוח רכישות</option></select></div>
+<div><label for="rType">סוג דוח</label><select id="rType"><option value="sales">דוח מכירות</option><option value="stock">דוח מלאי</option><option value="income">דוח הכנסות</option><option value="cust">עסקאות לפי לקוח</option><option value="buy">דוח רכישות</option><option value="pick">רשימת רכבים לשליחה (בחירה)</option></select></div>
 <div><label for="rRange">תקופה</label><select id="rRange"><option value="m0">החודש</option><option value="m1">חודש קודם</option><option value="y0">השנה</option><option value="all">הכל</option><option value="custom">טווח תאריכים</option></select></div>
 <div><label for="rFrom">מתאריך</label><input id="rFrom" type="date"></div>
 <div><label for="rTo">עד תאריך</label><input id="rTo" type="date"></div>
@@ -228,6 +228,7 @@ canvas{width:100%;height:160px;border:2px dashed var(--ln);border-radius:12px;to
 .notebox{background:#fff4c2;border:2px solid #f0c400;border-radius:12px;padding:10px 12px}.notebox label{color:#5a4500;font-weight:700;font-size:15px}.notebox textarea{background:#fffbe6;color:#222;border-color:#e6c200}
 .dbadge{border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700;margin:2px 0}.dbadge.lead{background:#e0261b;color:#fff;font-size:15px;box-shadow:0 0 0 3px rgba(224,38,27,.25)}.dbadge.nego{background:#ffe1c2;color:#7a3a00}.dbadge.signed{background:#dbe8ff;color:#123a8a}.dbadge.closed{background:#dff3e7;color:#11663a}
 .paysum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.paysum div{background:var(--card);border-radius:10px;padding:8px}.paysum b{display:block;font-size:17px}.paysum .due{background:#fde3e1}.paysum .due b{color:#e0261b}.paysum .okp b{color:var(--ok)}
+.pklist{max-height:320px;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:4px 8px;margin-bottom:12px}.pk1{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:15px}.pk1:last-child{border:0}.pk1 input{width:22px;height:22px;min-height:0;flex:none}
 .doc1{border:1px solid var(--ln);border-radius:10px;padding:6px 10px;margin-bottom:6px}.docadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .cnote{background:#fff4c2;color:#3d3000;border-inline-start:4px solid #f0c400;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:500;white-space:pre-wrap}
 .chk{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px}.chk.ok{border-color:var(--ok)}.chk.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.chk .cl{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk .cl input{width:22px;min-height:22px;height:22px}
@@ -413,11 +414,12 @@ function renderRep(){
   if(!$('repOut'))return;
   const type=$('rType').value,[a,b]=rDates(),inR=d=>d&&d>=a&&d<=b;
   $('rFrom').parentElement.style.display=$('rTo').parentElement.style.display=$('rRange').value==='custom'?'':'none';
-  $('rRange').parentElement.style.display=type==='stock'||type==='active'?'none':'';
+  $('rRange').parentElement.style.display=type==='stock'||type==='active'||type==='pick'?'none':'';
+  PICKUI='';
   const cs=$('rCust'),cv=cs.value;$('rCustBox').style.display=type==='cust'?'':'none';
   cs.innerHTML='<option value="">כל הלקוחות</option>'+[...S.customers].sort((x,y)=>(x.name||'').localeCompare(y.name||'','he')).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</option>`).join('');cs.value=cv;
   const won=d=>['signed','active','closed'].includes(d.status);
-  const period=type==='stock'||type==='active'?'נכון להיום':($('rRange').value==='all'?'כל התקופה':`${fd(a)} – ${fd(b)}`);
+  const period=type==='stock'||type==='active'||type==='pick'?'נכון להיום':($('rRange').value==='all'?'כל התקופה':`${fd(a)} – ${fd(b)}`);
   let title='',kpi=[],cols=[],rows=[];
   if(type==='sales'){
     title='דוח מכירות';const L=S.vehicles.filter(v=>v.status==='sold'&&inR(v.soldDate)).sort((x,y)=>x.soldDate.localeCompare(y.soldDate));
@@ -453,6 +455,19 @@ function renderRep(){
     cols=['תאריך קנייה','רכב','מספר רישוי','נקנה מ-','מחיר קנייה','סטטוס'];
     rows=L.map(v=>[fd(v.buyDate),vName(v),v.plate||'',v.boughtFrom||'',+v.cost||0,VST[v.status]?.[0]||'']);
     kpi=[['רכבים שנקנו',L.length],['סה״כ עלות',ils(rows.reduce((s,r)=>s+r[4],0))],['ממוצע לרכב',L.length?ils(rows.reduce((s,r)=>s+r[4],0)/L.length):'—']];
+  }else if(type==='pick'){
+    title='רשימת רכבים';const all=S.vehicles.filter(v=>v.status!=='sold');
+    const models=[...new Set(all.map(v=>[v.make,v.model].filter(Boolean).join(' ')).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'he'));
+    if(PICKM&&!models.includes(PICKM))PICKM='';
+    const shown=all.filter(v=>(!PICKM||[v.make,v.model].filter(Boolean).join(' ')===PICKM)&&(!PICKQ||String(v.plate||'').replace(/\D/g,'').includes(PICKQ.replace(/\D/g,''))||vName(v).includes(PICKQ)));
+    const L=all.filter(v=>PICK.has(v.id));
+    cols=['מספר רישוי','יצרן','דגם','רמת גימור','שנה','צבע','יד','ק״מ עדכני','ק״מ בטסט','מחירון','מחיר מבוקש','הערות'];
+    if(PICKIN)cols.push('תאריך קנייה','מחיר קנייה','אחוז הנחה ברכישה','מחירון ביום הקנייה');
+    rows=L.map(v=>{const r=[v.plate||'',v.make||'',v.model||'',v.trim||'',String(v.year||''),v.color||'',+v.hand||'',+v.km||'',+v.kmGov||'',+v.lyPrice||+v.lyBuy||'',+v.price||'',v.notes||''];if(PICKIN)r.push(fd(v.buyDate),+v.cost||'',v.buyDisc!==undefined&&v.buyDisc!==''?v.buyDisc+'%':'',+v.lyBuy||'');return r});
+    kpi=[['רכבים שנבחרו',L.length],['שווי מבוקש',ils(L.reduce((a,v)=>a+(+v.price||0),0))]];
+    PICKUI=`<div class="pick"><div class="rctl" style="margin-bottom:8px"><div><label for="pkM">דגם</label><select id="pkM"><option value="">כל הדגמים</option>${models.map(m=>`<option${m===PICKM?' selected':''}>${esc(m)}</option>`).join('')}</select></div><div><label for="pkQ">חיפוש מספר רישוי</label><input id="pkQ" inputmode="numeric" value="${esc(PICKQ)}"></div></div>
+      <div class="row" style="margin-bottom:8px"><button type="button" data-pk="all">בחירת כל המוצגים (${shown.length})</button><button type="button" data-pk="none">ניקוי הבחירה</button><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="pkIn"${PICKIN?' checked':''} style="width:auto;min-height:0"> לכלול נתוני קנייה פנימיים</label></div>
+      <div class="pklist">${shown.map(v=>`<label class="pk1"><input type="checkbox" data-pv="${esc(v.id)}"${PICK.has(v.id)?' checked':''}> <b>${esc(v.plate||'—')}</b> · ${esc(vName(v))}${v.km?' · '+(+v.km).toLocaleString('he-IL')+' ק״מ':''}${v.price?' · '+esc(ils(v.price)):''}</label>`).join('')||'<div class="empty">אין רכבים במלאי</div>'}</div></div>`;
   }else{
     title='השכרות וליסינג פעילים';const L=S.deals.filter(d=>d.status==='active'&&d.type!=='sale').sort((x,y)=>(x.end||'').localeCompare(y.end||''));
     cols=['סוג','רכב','לקוח','טלפון','התחלה','סיום','ימים לסיום','תשלום'];
@@ -461,9 +476,27 @@ function renderRep(){
   }
   REP={title,period,cols,rows};
   const money=i=>/מחיר|סכום|רווח|עלות/.test(cols[i]);
-  $('repOut').innerHTML=`<h2>${esc(title)}</h2><div class="sample">${esc(period)} · הופק ${esc(new Date().toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}))}${BIZ.name?' · '+esc(BIZ.name):''}</div>
+  $('repOut').innerHTML=PICKUI+`<h2>${esc(title)}</h2><div class="sample">${esc(period)} · הופק ${esc(new Date().toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}))}${BIZ.name?' · '+esc(BIZ.name):''}</div>
    <div class="rkpi">${kpi.map(([l,v])=>`<div><b>${esc(v)}</b>${esc(l)}</div>`).join('')}</div>
    ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td>${typeof x==='number'&&money(i)?(/רווח/.test(cols[i])?pf(x):esc(ils(x))):esc(typeof x==='number'?x.toLocaleString('he-IL'):x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין נתונים לדוח הזה בתקופה שנבחרה</div>'}`;
+}
+let PICK=new Set(),PICKM='',PICKQ='',PICKIN=false,PICKUI='';
+$('repOut').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.pv){t.checked?PICK.add(t.dataset.pv):PICK.delete(t.dataset.pv);renderRep()}
+  if(t.id==='pkM'){PICKM=t.value;renderRep()}if(t.id==='pkIn'){PICKIN=t.checked;renderRep()}});
+$('repOut').addEventListener('input',e=>{if(e.target.id==='pkQ'){PICKQ=e.target.value;renderRep();const q=$('pkQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
+$('repOut').addEventListener('click',e=>{const k=e.target.closest('[data-pk]')?.dataset.pk;if(!k)return;
+  if(k==='none')PICK.clear();else document.querySelectorAll('#repOut [data-pv]').forEach(c=>PICK.add(c.dataset.pv));renderRep()});
+let XLSXP=null;
+const loadXLSX=()=>XLSXP||(XLSXP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XLSXP=null;no(new Error('xlsx'))};document.head.appendChild(sc)}));
+async function repXlsx(){
+  if(!REP)return;if(REP.title==='רשימת רכבים'&&!REP.rows.length){toast('בחרו רכבים לרשימה');return}
+  try{const X=await loadXLSX();
+    const ws=X.utils.aoa_to_sheet([[REP.title],[REP.period+(BIZ.name?' · '+BIZ.name:'')],[],REP.cols,...REP.rows]);
+    ws['!cols']=REP.cols.map((c,i)=>({wch:Math.min(40,Math.max(10,c.length+2,...REP.rows.map(r=>String(r[i]??'').length+2)))}));
+    const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};X.utils.book_append_sheet(wb,ws,'דוח');
+    X.writeFile(wb,`${REP.title.replace(/[^\u0590-\u05FFa-zA-Z0-9 _-]/g,'')} ${today()}.xlsx`);
+  }catch(e){console.error(e);repCsv()}
 }
 function repCsv(){
   if(!REP)return;const q=x=>{const t=String(x??'');return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
@@ -586,7 +619,7 @@ function vehForm(v){
   H('פרטי הרכב'),field('f_make','יצרן',v.make),field('f_model','דגם',v.model),field('f_trim','רמת גימור',v.trim),field('f_year','שנת ייצור',v.year,'number'),field('f_km','קילומטראז׳ עדכני (נמדד ברכב)',v.km,'number'),field('f_kmDate','תאריך מדידה',v.kmDate,'date'),field('f_kmGov','ק״מ בטסט האחרון (משרד הרישוי)',v.kmGov,'number'),`<div class="w ly" id="kmOut"></div>`,field('f_hand','יד (בלי בעלות סוחר)',v.hand,'number'),`<div class="w ly" id="ownOut"></div>`,
   field('f_color','צבע',v.color),field('f_gear','תיבת הילוכים',v.gear,'',[['אוטומט','אוטומט'],['ידני','ידני']]),field('f_fuel','דלק',v.fuel),field('f_owner','סוג בעלות',v.ownership),
   field('f_vin','מספר שלדה',v.vin),field('f_road','עלייה לכביש',v.roadDate),field('f_test','טסט אחרון',v.testDate,'date'),field('f_valid','תוקף רישיון',v.licenseValid,'date'),
-  H('רכישה'),field('f_from','נקנה מ-',v.boughtFrom),field('f_fromPh','טלפון המוכר',v.boughtFromPhone,'tel'),field('f_buyDate','תאריך קנייה',v.buyDate,'date'),field('f_cost','עלות רכישה (₪)',v.cost,'number'),
+  H('רכישה'),field('f_from','נקנה מ-',v.boughtFrom),field('f_fromPh','טלפון המוכר',v.boughtFromPhone,'tel'),field('f_buyDate','תאריך קנייה (תאריך ההסכם)',v.buyDate,'date'),field('f_cost','עלות רכישה (₪)',v.cost,'number'),field('f_lyBuy','מחירון ביום הקנייה (₪)',v.lyBuy,'number'),field('f_disc','אחוז הנחה ברכישה (% מהמחירון)',v.buyDisc,'number'),`<div class="w ly" id="discOut"></div>`,
   H('בדיקות לפני קנייה'),`<div class="w" id="chkBox"></div>`,
   H('מחירון לוי יצחק'),`<div class="w row"><a class="lybtn" id="lyApp" target="_blank" rel="noopener">בדיקה באפליקציית לוי יצחק</a><a class="lybtn alt" id="lyWeb" href="https://levi-itzhak.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%9E%D7%A0%D7%95%D7%99-%D7%A9%D7%A0%D7%AA%D7%99" target="_blank" rel="noopener">מנוי מחירון באתר</a></div><div class="w sample">מספר הרישוי מועתק בלחיצה. באפליקציה של לוי יצחק לוחצים לחיצה ארוכה על שדה מספר הרכב ← הדבקה, ומעתיקים את המחיר לכאן.</div>`,field('f_ly','מחיר מחירון (₪)',v.lyPrice,'number'),field('f_lyDate','תאריך בדיקה',v.lyDate,'date'),`<div class="w ly" id="lyOut"></div>`,
   H('תמחור'),field('f_status','סטטוס',v.status,'',Object.entries(VST).map(([k,[l]])=>[k,l])),
@@ -599,7 +632,7 @@ function vehForm(v){
     const sp=val('f_soldPrice');
     put('vehicles',{...v,photos,plate:val('f_plate'),make:val('f_make'),model:val('f_model'),trim:val('f_trim'),year:val('f_year'),km:val('f_km'),kmDate:val('f_km')?(val('f_kmDate')||today()):'',kmGov:val('f_kmGov'),hand:val('f_hand'),color:val('f_color'),gear:val('f_gear'),fuel:val('f_fuel'),ownership:val('f_owner'),vin:val('f_vin'),roadDate:val('f_road'),testDate:val('f_test'),licenseValid:val('f_valid'),
       boughtFrom:val('f_from'),boughtFromPhone:val('f_fromPh'),buyDate:val('f_buyDate'),cost:val('f_cost'),mode:'sale',status:sp&&val('f_soldDate')?'sold':val('f_status'),price:val('f_price'),margin:val('f_margin'),
-      checks,lyPrice:val('f_ly'),lyDate:val('f_ly')?(val('f_lyDate')||today()):'',soldTo:val('f_soldTo'),soldDate:val('f_soldDate'),soldPrice:sp,notes:val('f_notes')});
+      checks,lyBuy:val('f_lyBuy'),buyDisc:val('f_disc'),lyPrice:val('f_ly'),lyDate:val('f_ly')?(val('f_lyDate')||today()):'',soldTo:val('f_soldTo'),soldDate:val('f_soldDate'),soldPrice:sp,notes:val('f_notes')});
     if(sp&&val('f_soldDate')&&!S.deals.some(x=>x.vehicleId===v.id&&x.status==='closed')){const cu=S.customers.find(c=>c.name&&c.name===val('f_soldTo'));put('deals',{id:uid(),type:'sale',status:'closed',vehicleId:v.id,customerId:cu?.id||'',customerName:val('f_soldTo'),price:sp,date:val('f_soldDate')})}
     toast(sp&&val('f_soldDate')?'הרכב סומן כנמכר ועבר לעסקאות':'הרכב נשמר')};
   save.del=()=>{if(photos.length)sb.storage.from(BUCKET).remove(photos);del('vehicles',v.id);toast('הרכב נמחק')};
@@ -633,6 +666,9 @@ function vehForm(v){
   drawOwn();
   const kmChk=()=>{const c=+val('f_km'),g=+val('f_kmGov'),o=$('kmOut');if(!o)return;if(c&&g&&c<g){o.textContent=`⚠ הקילומטראז׳ העדכני נמוך מזה שנרשם בטסט (${g.toLocaleString('he-IL')}). כדאי לבדוק חשד להחזרת מונה.`;o.className='w ly warn'}else if(c&&g){o.textContent=`נסעו ${(c-g).toLocaleString('he-IL')} ק״מ מאז הטסט האחרון.`;o.className='w ly'}else{o.textContent='';o.className='w ly'}};
   for(const id of['f_km','f_kmGov'])$(id).addEventListener('input',kmChk);kmChk();
+  const discChk=()=>{const l=+val('f_lyBuy'),c=+val('f_cost'),d=val('f_disc'),o=$('discOut');
+    o.textContent=d!==''?`הרכב נרכש ב-${d}% הנחה מהמחירון`+(l&&c?` (לפי המחירון והעלות: ${((1-c/l)*100).toFixed(1).replace(/\.0$/,'')}%)`:''):(l&&c?`לפי המחירון והעלות, ההנחה ברכישה היא ${((1-c/l)*100).toFixed(1).replace(/\.0$/,'')}%`:'')};
+  for(const id of['f_lyBuy','f_cost','f_disc'])$(id).addEventListener('input',discChk);discChk();
   $('f_km').addEventListener('change',()=>{if(val('f_km')&&!val('f_kmDate'))$('f_kmDate').value=today()});
   const drawChk=()=>{$('chkBox').innerHTML=CHECKS.map(x=>{const c=checks[x.k]||{};return `<div class="chk${c.done?(c.res==='bad'?' bad':' ok'):''}" data-k="${x.k}">
     <div class="row" style="justify-content:space-between"><label class="cl"><input type="checkbox" data-cd="${x.k}"${c.done?' checked':''}> <b>${esc(x.l)}</b></label>${x.u?`<a class="tag" href="${x.u}" target="_blank" rel="noopener" data-cp="1">לבדיקה ↗</a>`:''}</div>
@@ -853,10 +889,63 @@ $('seedBtn').onclick=async()=>{
   $('demoBar').style.display='flex';render();toast('מצב הדגמה: הנתונים לא נשמרים');
 };
 
+// ---------- import cars from file ----------
+const p2=n=>String(n).padStart(2,'0');
+const IMPF=[['plate','מספר רכב'],['km','ק״מ עדכני'],['ly','מחירון'],['cost','מחיר קנייה / לתשלום'],['date','הסכם (תאריך קנייה)'],['disc','אחוז הנחה']];
+function impGuess(h){h=String(h||'').replace(/["'״׳\s.]/g,'');
+  if(/מספררכב|מסרכב|מספררישוי|רישוי|לוחית|^מר$|^רכב$/.test(h))return'plate';
+  if(/מחירון/.test(h))return'ly';
+  if(/^קמ|קילומטר|^קמעדכני|^קמ/.test(h))return'km';
+  if(/לתשלום|מחירקני|מחיררכיש|עלות|מחירקניה|^מחיר$|סכום/.test(h))return'cost';
+  if(/הסכם|תאריך/.test(h))return'date';
+  if(/אחוז|%|הנחה/.test(h))return'disc';
+  return'';}
+const impNum=x=>{if(x===null||x===undefined||x==='')return'';if(typeof x==='number')return x;const n=parseFloat(String(x).replace(/[^\d.\-]/g,''));return isNaN(n)?'':n};
+const impDate=x=>{if(!x)return'';if(x instanceof Date&&!isNaN(x))return`${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`;
+  if(typeof x==='number'&&x>20000&&x<80000){const d=new Date(Math.round((x-25569)*864e5));return`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`}
+  const m=String(x).trim().match(/^(\d{1,2})[./\-](\d{1,2})[./\-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return`${y}-${p2(+m[2])}-${p2(+m[1])}`}
+  const m2=String(x).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);return m2?m2[0]:''};
+const impDisc=x=>{if(x===''||x==null)return'';let n=impNum(x);if(n==='')return'';if(typeof x==='number'&&Math.abs(n)<1)n=n*100;return Math.round(n*100)/100};
+async function importCars(){
+  if(!canWrite&&!DEMO){toast('אין לך הרשאת עריכה');return}
+  open('ייבוא רכבים מקובץ',`<div class="w sample">בוחרים קובץ אקסל (xlsx / xls) או CSV. המערכת מזהה את העמודות לפי הכותרות: מספר רכב, ק״מ, מחירון, מחיר קנייה או ״לתשלום״, הסכם (תאריך קנייה) ואחוז (הנחה ברכישה). יצרן, דגם, צבע, שנה ושאר הפרטים נשלפים ממשרד הרישוי. הרכבים נכנסים בלי תמונה.</div>
+    <div class="w"><input type="file" id="impIn" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"></div><div class="w" id="impOut"></div>`,
+    `<button class="p" value="save" id="impGo" disabled>ייבוא</button><button value="cancel" formnovalidate>סגירה</button>`,()=>{runImp();return false});
+  let rows=[],head=[],map={},running=false;
+  const draw=()=>{const o=$('impOut');if(!rows.length){o.innerHTML='';return}
+    const ex=new Set(S.vehicles.map(v=>String(v.plate||'').replace(/\D/g,'')));
+    const recs=rows.map(r=>{const g=k=>map[k]===''||map[k]===undefined?'':r[map[k]];const plate=String(g('plate')??'').replace(/\D/g,'');
+      return{plate,km:impNum(g('km')),ly:impNum(g('ly')),cost:impNum(g('cost')),date:impDate(g('date')),disc:impDisc(g('disc')),dup:ex.has(plate)}}).filter(x=>x.plate.length>=5);
+    o._recs=recs;const n=recs.filter(x=>!x.dup).length;$('impGo').disabled=!n||running;$('impGo').textContent=`ייבוא ${n} רכבים`;
+    o.innerHTML=`<div class="rctl" style="margin:8px 0">${IMPF.map(([k,l])=>`<div><label>${l}</label><select data-im="${k}"><option value="">— אין בקובץ —</option>${head.map((h,i)=>`<option value="${i}"${map[k]===i?' selected':''}>${esc(h||'עמודה '+(i+1))}</option>`).join('')}</select></div>`).join('')}</div>
+     <div class="sample">נמצאו ${recs.length} רכבים בקובץ${recs.length-n?`, מתוכם ${recs.length-n} כבר במלאי ולא ייובאו שוב`:''}. אם עמודה זוהתה לא נכון, מתקנים אותה למעלה.</div>
+     <div class="scroll"><table class="stack"><thead><tr><th>מספר רכב</th><th>ק״מ</th><th>מחירון</th><th>מחיר קנייה</th><th>תאריך קנייה</th><th>אחוז הנחה</th><th></th></tr></thead><tbody>${recs.map((x,i)=>`<tr${x.dup?' style="opacity:.5"':''}><td><b>${esc(x.plate)}</b></td><td>${x.km!==''?(+x.km).toLocaleString('he-IL'):''}</td><td>${x.ly?esc(ils(x.ly)):''}</td><td>${x.cost?esc(ils(x.cost)):''}</td><td>${fd(x.date)}</td><td>${x.disc!==''?x.disc+'%':''}</td><td id="imS${i}">${x.dup?'כבר במלאי':''}</td></tr>`).join('')}</tbody></table></div>`};
+  $('impOut').onchange=e=>{const k=e.target.dataset.im;if(k){map[k]=e.target.value===''?'':+e.target.value;draw()}};
+  $('impIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('impOut').textContent='קורא את הקובץ…';
+    try{const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true,codepage:65001});
+      const aoa=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+      let hi=-1;for(let i=0;i<Math.min(20,aoa.length);i++)if(aoa[i].some(c=>impGuess(c)==='plate')){hi=i;break}
+      if(hi<0){head=(aoa[0]||[]).map((_,i)=>'עמודה '+(i+1));rows=aoa;map={};const pc=head.findIndex((_,i)=>aoa.filter(r=>/^\d{5,8}$/.test(String(r[i]).replace(/\D/g,''))&&String(r[i]).replace(/[\d\-\s]/g,'')==='').length>=Math.max(1,aoa.length/2));map.plate=pc>=0?pc:''}
+      else{head=aoa[hi].map(String);rows=aoa.slice(hi+1);map={};head.forEach((h,i)=>{const k=impGuess(h);if(k&&map[k]===undefined)map[k]=i})}
+      rows=rows.filter(r=>r.some(c=>c!==''));draw();if(!$('impOut')._recs?.length)$('impOut').innerHTML+='<div class="ly">לא זוהו מספרי רכב בקובץ. בחרו למעלה איזו עמודה היא ״מספר רכב״.</div>';
+    }catch(err){console.error(err);$('impOut').textContent='לא הצלחתי לקרוא את הקובץ. ודאו שזה קובץ אקסל או CSV.'}};
+  async function runImp(){if(running)return;const recs=($('impOut')._recs||[]).filter(x=>!x.dup);if(!recs.length)return;
+    running=true;$('impGo').disabled=true;$('impIn').disabled=true;let ok=0,miss=0;
+    const one=async(x)=>{const i=$('impOut')._recs.indexOf(x),st=$('imS'+i);if(st)st.textContent='שולף…';
+      let g=null;try{g=await govLookup(x.plate)}catch(e){}
+      const v={id:uid(),mode:'sale',status:'available',created:today(),photos:[],plate:x.plate,buyDate:x.date||'',cost:x.cost===''?'':String(x.cost),lyBuy:x.ly===''?'':String(x.ly),buyDisc:x.disc===''?'':String(x.disc),
+        km:x.km===''?'':String(x.km),kmDate:x.km===''?'':today(),source:'ייבוא מקובץ'};
+      if(g){Object.assign(v,{make:g.make||'',model:g.model||'',trim:g.trim||'',year:g.year||'',color:g.color||'',fuel:g.fuel||'',ownership:g.ownership||'',vin:g.vin||'',roadDate:g.roadDate||'',testDate:g.testDate||'',licenseValid:g.licenseValid||'',kmGov:g.km??'',hand:g.hand??'',ownHist:g.own||[],govAt:new Date().toLocaleString('he-IL')});ok++}
+      else{v.make='';v.model='לא נמצא במשרד הרישוי';v.notes='הרכב לא נמצא במאגר משרד הרישוי בזמן הייבוא. יש לבדוק את מספר הרכב ולהשלים פרטים.';miss++}
+      await put('vehicles',v);if(st)st.innerHTML=g?'✓ נוסף':'<span style="color:#e0261b">נוסף בלי נתוני רישוי</span>'};
+    const q=[...recs];await Promise.all([0,1,2].map(async()=>{while(q.length)await one(q.shift())}));
+    running=false;$('impGo').textContent='הסתיים';toast(`יובאו ${ok+miss} רכבים`+(miss?`, ${miss} בלי נתוני רישוי`:''));render()}
+}
+
 // ---------- events / routing ----------
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-new]');if(!t)return;const ds=t.dataset;
-  if(ds.new==='veh')vehForm();if(ds.new==='cust')custForm();if(ds.new==='deal')dealForm();
+  if(ds.new==='veh')vehForm();if(ds.new==='cust')custForm();if(ds.new==='deal')dealForm();if(ds.new==='imp')importCars();
   if(ds.ev)vehForm(V(ds.ev));if(ds.dv)dealForm(null,ds.dv);if(ds.av)adFor(V(ds.av));
   if(ds.ed)dealForm(S.deals.find(d=>d.id===ds.ed));if(ds.ct)contract(S.deals.find(d=>d.id===ds.ct));
   if(ds.ec)custForm(C(ds.ec));if(ds.tab){dTab=ds.tab;renderDeals()}
@@ -865,7 +954,7 @@ for(const id of['q','fMode','fSt'])$(id).addEventListener('input',renderInv);
 $('cq').addEventListener('input',renderCust);
 $('hq').addEventListener('input',renderHist);
 for(const id of['rType','rRange','rFrom','rTo','rCust'])$(id).addEventListener('change',renderRep);
-$('rCsv').onclick=repCsv;$('rPrint').onclick=()=>{try{window.print()}catch(e){toast('ההדפסה לא זמינה')}};
+$('rCsv').onclick=repXlsx;$('rPrint').onclick=()=>{try{window.print()}catch(e){toast('ההדפסה לא זמינה')}};
 const views={dash:'dash',inv:'inv',deals:'deals',cust:'cust',ai:'ai',team:'team',hist:'hist',rep:'rep'};
 function route(){const h=views[location.hash.slice(1)]||'dash';document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+h));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+h));}
 addEventListener('hashchange',route);route();
